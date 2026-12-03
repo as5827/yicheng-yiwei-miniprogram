@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+unpackage/
+
+# 截图与无头浏览器的临时目录
+shots/
+.edge-*/
+
+# tools/render 下是 make-assets 生成的中间页，不用提交
+tools/render/
+
+# 日志
+logs
+*.log
+npm-debug.log*
+
+# 编辑器 / 系统
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.sw?

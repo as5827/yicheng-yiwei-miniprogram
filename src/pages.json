@@ -1,0 +1,30 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+    },
+    {
+      "path": "pages/city/index",
+      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+    },
+    {
+      "path": "pages/ask/index",
+      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+    },
+    {
+      "path": "pages/me/index",
+      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+    },
+    {
+      "path": "pages/article/index",
+      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "一城一味",
+    "navigationBarBackgroundColor": "#f7f2e7",
+    "backgroundColor": "#f7f2e7"
+  }
+}

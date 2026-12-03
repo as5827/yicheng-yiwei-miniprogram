@@ -1,0 +1,50 @@
+/**
+ * 全局 SCSS 变量与函数。
+ *
+ * uni-app 会把本文件自动注入到每个 <style lang="scss"> 里，
+ * 所以组件里不用 @import 就能用 r() 和这些颜色。
+ *
+ * 尺寸换算：设计稿按 390px 宽画，小程序用 750rpx = 屏幕宽度，
+ * 因此 1px ≈ 1.923rpx。写 r(18) 就是设计稿上的 18px。
+ */
+
+@function r($px) {
+  @return ($px * 1.923) * 1rpx;
+}
+
+/* 颜色：取自河南两件器物 —— 仰韶彩陶的赭红、汝窑的天青 */
+$paper: #f7f2e7; // 页面底色
+$paper-2: #fffdf8; // 卡片
+$paper-3: #efe7d7; // 次级底
+$ink: #241f1a; // 正文
+$ink-2: #57504a; // 次要文字
+$ink-3: #8b8378; // 弱化文字
+$line: #e6dcc8; // 描边
+$line-2: #efe7d6; // 分割线
+
+$clay: #a8402e; // 主色
+$clay-soft: #f4e3dd;
+$celadon: #6e918c; // 辅色
+$celadon-soft: #e2ece9;
+$ochre: #b9873c; // 点缀
+$ochre-soft: #f6ecd9;
+$plum: #6b4763;
+$plum-soft: #eee5ec;
+
+/* 字体：标题走衬线，正文走系统黑体。真机上衬线是否可用见 README「字体」一节 */
+$serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
+$sans: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", sans-serif;
+
+/* 常用混入 */
+@mixin card {
+  background: $paper-2;
+  border: 1px solid $line;
+  border-radius: r(16);
+}
+
+@mixin clamp($n) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $n;
+  overflow: hidden;
+}
