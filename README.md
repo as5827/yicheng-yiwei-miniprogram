@@ -7,7 +7,7 @@
 ## 跑起来
 
 ```bash
-npm install --legacy-peer-deps      # uni-app 的 vue 版本和 pinia 的 peer 声明有冲突，需要这个参数
+npm install                          # .npmrc 已放宽 peer 校验：uni-app 的 vue 版本和 pinia 的声明有冲突
 npm run dev:mp-weixin               # 产物在 dist/dev/mp-weixin
 ```
 
@@ -165,6 +165,10 @@ powershell -File tools/render.ps1   # 用本机 Edge 截成透明底 PNG，写�
 - **改动前看文件头**：`stores/city.ts`、`services/api.ts`、`components/s-tabbar.vue` 三个文件头写了设计取舍，改之前先读一眼。
 - **不要动的**：`src/services/demo-data.ts`（自动生成）、`src/static/`（由脚本生成）。
 - **样式**：尺寸一律用 `r(数字)`（设计稿 390px 宽，内部换算成 rpx），不要直接写 px。
+
+## 开发笔记
+
+接手时先看 [docs/dev-notes.md](docs/dev-notes.md)：一次请求怎么走、怎么加页面 / 内容 / 图标，以及几个容易踩的坑（比如 `<style>` 忘了写 `lang="scss"` 会让整片样式失效）。
 
 ## 数据
 
