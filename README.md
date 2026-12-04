@@ -6,10 +6,14 @@
 
 ## 跑起来
 
+环境固定为 **Node 22.x + npm 10+**：`.nvmrc` 写的是 `22`，`package.json` 的 `engines` 会把其他大版本拦下来。本机没有 nvm 的话，装一个再 `nvm use` / `fnm use`，别两个人各跑一个 Node 大版本——uni-app 的编译产物会不一致。
+
 ```bash
-npm install                          # .npmrc 已放宽 peer 校验：uni-app 的 vue 版本和 pinia 的声明有冲突
+npm ci                              # 首次拉代码：严格按 package-lock 安装
 npm run dev:mp-weixin               # 产物在 dist/dev/mp-weixin
 ```
+
+`.npmrc` 已放宽 peer 校验（uni-app 的 vue 版本和 pinia 的声明有冲突），这个文件跟着仓库走，不要本地改。
 
 然后用微信开发者工具"导入项目"，目录选 `dist/dev/mp-weixin`，AppID 填你自己的（或选测试号）。
 
@@ -21,47 +25,65 @@ npm run dev:h5                      # 浏览器打开 http://localhost:5173
 
 生产构建用 `npm run build:mp-weixin`，产物在 `dist/build/mp-weixin`。
 
+提交前跑这两条，两条都过再推：
+
+```bash
+npm run type-check                  # vue-tsc，strict 模式
+npm run format                      # prettier 按 .prettierrc.json 统一格式
+```
+
 ## 目录
 
 ```
 src/
-├─ pages.json              路由与页面配置（5 个页面，全部自绘导航栏）
+├─ pages.json              路由与页面配置（5 个主包页面 + 7 个分包页面，全部自绘导航栏）
 ├─ manifest.json           appid、目标端配置。微信的 appid 留空，填自己的
 ├─ main.ts                 入口：挂 Pinia、挂 App
-├─ App.vue                 全局样式（编译成 app.wxss）+ 启动时读设备信息
-├─ uni.scss                颜色、字体、r() 换算函数。组件里不 import 也能用
+├─ App.vue                 全局样式（编译成 app.wxss）+ 启动时恢复登录态与城市上下文
+├─ uni.scss                只转发设计令牌。组件里不 import 也能用
 │
-├─ pages/
-│  ├─ index/index.vue      首页：统计 / 分类筛选 / 今日一味 / 城中事
-│  ├─ city/index.vue       城市导览：切城市 / 城市简介 / 景点 / 半日路线
-│  ├─ ask/index.vue        问牌牌：对话、依据卡片、三种回答状态
-│  ├─ me/index.vue         我的：游客卡、三个数字、收藏与浏览记录弹层
-│  └─ article/index.vue    文章详情：封面、正文、引文、小贴士、收藏
+├─ pages/                  主包：四个 tab 页 + 选城页
+│  ├─ culture/index.vue    文化：统计 / 分类筛选 / 今日一味 / 城中事 / 定位提示
+│  ├─ city/index.vue       城市导览：城市简介 / 景点 / 路线 / 出口
+│  ├─ city/select.vue      选城：定位状态 / 推荐城市 / 城市列表
+│  ├─ ai/index.vue         问牌牌：对话、依据卡片、反馈、历史入口
+│  └─ user/index.vue       我的：身份卡、三个数字、各列表入口
+│
+├─ pages-sub/              分包（root = pages-sub），详情类页面都在这里
+│  ├─ culture/detail.vue   文化内容详情：封面、正文、引文、提示、收藏、分享
+│  ├─ city/attraction.vue  景点详情：正文、地址与开放时间、提示
+│  ├─ city/route.vue       路线详情：时间轴、路上注意
+│  ├─ ai/history.vue       问答历史：会话列表、点开回填、删除
+│  ├─ user/settings.vue    设置：城市偏好、账号、清除记录、关于
+│  ├─ user/collections.vue 我的收藏
+│  └─ user/history.vue     浏览记录
 │
 ├─ components/
-│  ├─ s-tabbar.vue         底部导航（自绘，不是原生 tabBar，原因见文件头注释）
-│  ├─ s-icon.vue           图标，读 /static/icons 下的 PNG
-│  ├─ s-skeleton.vue       加载骨架（两种形态：整块 / 列表项）
-│  ├─ s-empty.vue          空态
-│  ├─ s-error.vue          错误态 + 重试
-│  └─ s-sheet.vue          底部弹层（收藏、浏览记录在用）
+│  ├─ common/              跨业务域复用：s-icon / s-tabbar / s-skeleton / s-empty / s-error / page-header
+│  ├─ culture/             culture-card（feature / row 两形态）、category-tabs
+│  ├─ city/                city-card、attraction-card、route-card
+│  └─ ai/                  chat-bubble、source-reference
 │
 ├─ stores/
+│  ├─ app.ts               设备信息、平台、分享能力、登录态
 │  ├─ city.ts              城市上下文，四字段 + 四条规则，改之前先看文件头
-│  ├─ ask.ts               会话消息、发送中状态、会话 id
 │  └─ user.ts              游客身份、收藏 id 集合、浏览记录
 │
 ├─ services/
-│  ├─ api.ts               ← 页面只从这里取数据。顶部的 USE_MOCK 是总开关
+│  ├─ config.ts            ← USE_MOCK 总开关与 BASE_URL，只改这一处
+│  ├─ culture.ts           文化内容接口
+│  ├─ city.ts              城市 / 景点 / 路线 / 定位解析接口
+│  ├─ ai.ts                问答与会话接口
+│  ├─ user.ts              用户、收藏、浏览记录接口
 │  ├─ mock.ts              Demo 数据实现，含 150~400ms 延迟和业务错误码
 │  ├─ http.ts              真后端封装（uni.request + 响应包 + ApiError），现在没用上
 │  ├─ types.ts             接口类型，接后端后建议改由 Swagger 生成
 │  ├─ types-extra.ts       统一响应包和业务码表
 │  └─ demo-data.ts         示例内容，自动生成，别手改
 │
-├─ utils/
-│  ├─ system.ts            状态栏高度、安全区
-│  └─ toast.ts             提示的统一入口
+├─ platform/               平台能力适配：storage / auth / location / share / media
+├─ styles/                 tokens.scss（设计令牌）、components.scss（全局类）、global.scss
+├─ utils/                  error.ts（业务码兜底）、toast.ts（提示统一入口）
 │
 └─ static/
    ├─ icons/               31 张图标 PNG（96×96，透明底）
@@ -72,10 +94,10 @@ src/
 
 ## 换真后端：只动两处
 
-1. `src/services/http.ts` 里把 `BASE_URL` 换成你的网关地址；
-2. `src/services/api.ts` 里把 `USE_MOCK` 改成 `false`。
+1. `src/services/config.ts` 里把 `BASE_URL` 换成你的网关地址；
+2. 同一个文件里把 `USE_MOCK` 改成 `false`。
 
-`api.ts` 里每个方法都写了对应用户真实接口的写法，比如：
+`services/*.ts` 里每个方法都写了对应用户真实接口的写法，比如：
 
 ```ts
 export const getCulture = USE_MOCK
@@ -83,7 +105,7 @@ export const getCulture = USE_MOCK
   : (id) => http.get<Article>(`/cultures/${id}`)        // 接后端后走这条
 ```
 
-改完之后 `mock.ts`、`demo-data.ts` 就可以删了。页面和 store 一行都不用改。
+改完之后 `mock.ts`、`demo-data.ts`、`demo-extra.ts` 就可以删了。页面和 store 一行都不用改。
 
 微信小程序调后端还要去公众平台配 `request 合法域名`，本地调试可以在开发者工具里勾"不校验合法域名"。
 
@@ -134,7 +156,7 @@ powershell -File tools/render.ps1   # 用本机 Edge 截成透明底 PNG，写�
 
 - 加图标：在 `tools/make-assets.mjs` 的 `ICONS` 里加一条 path，重跑上面两条命令。
 - 改颜色：脚本里 `INK2` / `CLAY` / `#ffffff` 三个常量。
-- 图标命名规则 `名字--颜色.png`，`s-icon.vue` 按 `name` + `active` 拼路径。
+- 图标命名规则 `名字--颜色.png`，`components/common/s-icon.vue` 按 `name` + `active` 拼路径。
 
 ## 和 Web 版的三个差异
 
@@ -148,9 +170,7 @@ powershell -File tools/render.ps1   # 用本机 Edge 截成透明底 PNG，写�
 
 按优先级排的，括号里是大概量级：
 
-- [ ] 城市选择页（现在首页点城市是在两个城市之间轮换，城市多了要单独开页）（半天）
-- [ ] 搜索页（首页右上角图标现在没接）（半天）
-- [ ] 问答历史（我的页里入口有，页面没做）（半天）
+- [ ] 搜索页（首页现在没有搜索入口）（半天）
 - [ ] 登录（`services/http.ts` 里已经预留了 `x-guest-id`，换成 `Authorization` 即可）（一天，要后端起）
 - [ ] 字体子集化，统一标题衬线（一天，要 CDN）
 - [ ] 分享卡片 / 转发回调（`onShareAppMessage`，半天）
@@ -159,10 +179,11 @@ powershell -File tools/render.ps1   # 用本机 Edge 截成透明底 PNG，写�
 
 ## 协作约定
 
-- **分支**：`main` 保持可编译。个人改动用 `feat/xxx`，改完提 PR 自己看一眼再合。
+- **分支**：`master` 保持可编译，谁都不直接往上推；个人改动走 `feat/xxx`，做完自己看一眼再提 PR 合并。
+- **行尾**：`.gitattributes` 已锁定 LF，Windows 上也不要改 `core.autocrlf`，否则又是整文件 diff。
 - **提交信息**：一句话说清做了什么，能带上前缀更好，例如 `feat(ask): 支持从链接直接提问`、`fix(city): 手动选城后刷新不再跳回定位城市`。
 - **注释**：只写"为什么"，不写"是什么"。`// 设置标题` 这种就别写了；`// 定位不改 current，否则会覆盖用户的手动选择` 这种要写。
-- **改动前看文件头**：`stores/city.ts`、`services/api.ts`、`components/s-tabbar.vue` 三个文件头写了设计取舍，改之前先读一眼。
+- **改动前看文件头**：`stores/city.ts`、`services/config.ts`、`components/common/s-tabbar.vue` 三个文件头写了设计取舍，改之前先读一眼。
 - **不要动的**：`src/services/demo-data.ts`（自动生成）、`src/static/`（由脚本生成）。
 - **样式**：尺寸一律用 `r(数字)`（设计稿 390px 宽，内部换算成 rpx），不要直接写 px。
 

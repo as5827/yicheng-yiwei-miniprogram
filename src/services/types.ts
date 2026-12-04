@@ -2,7 +2,7 @@
  * 与后端接口一一对应的类型。
  *
  * 接后端后建议改由 Swagger 生成，避免两边手写漂移；
- * 现在这份是照着接口文档手抄的，字段名不要随意改。
+ * 现在这份是照着技术方案第 5、6 章手抄的，字段名不要随意改。
  */
 
 export type IlloName = 'vessel' | 'mask' | 'mountain' | 'gate' | 'tower' | 'grain'
@@ -49,6 +49,15 @@ export interface Attraction {
   tone: Tone
 }
 
+/** 景点详情：列表字段 + 正文与实用信息 */
+export interface AttractionDetail extends Attraction {
+  intro: string[]
+  address: string
+  hours: string
+  tips: string[]
+  source: string
+}
+
 export interface RouteStop {
   time: string
   name: string
@@ -61,6 +70,13 @@ export interface CityRoute {
   title: string
   duration: string
   stops: RouteStop[]
+}
+
+/** 路线详情：列表字段 + 路线说明 */
+export interface RouteDetail extends CityRoute {
+  intro: string
+  tips: string[]
+  source: string
 }
 
 export interface City {
@@ -78,6 +94,20 @@ export interface Paged<T> {
   pageSize: number
   total: number
   list: T[]
+}
+
+export interface Overview {
+  articles: number
+  attractions: number
+  routes: number
+}
+
+/** 首页聚合：一次请求返回首屏需要的全部内容（技术方案 4.5） */
+export interface HomeData {
+  overview: Overview
+  categories: Category[]
+  featured: ArticleListItem | null
+  list: Paged<ArticleListItem>
 }
 
 export interface ResolveResult {
@@ -105,10 +135,35 @@ export interface ChatResult {
   debug: { hits: number; ms: number }
 }
 
+/** 消息反馈：只记有用 / 没用，对应后台 AI 质量模块 */
+export type FeedbackRating = 'up' | 'down'
+
+export interface ChatMessageRecord {
+  key: string
+  role: 'ai' | 'user'
+  text: string
+  state?: AnswerState
+  sources?: Source[]
+  welcome?: boolean
+  feedback?: FeedbackRating
+}
+
+export interface ChatSession {
+  id: string
+  title: string
+  cityId: number | null
+  cityName: string
+  updatedAt: string
+  messages: ChatMessageRecord[]
+}
+
 export interface Me {
   id: string
   nickname: string
+  avatar: string
   isGuest: boolean
+  /** 注册时间，游客为空 */
+  joinedAt?: string
 }
 
 export interface HistoryItem {
@@ -116,4 +171,10 @@ export interface HistoryItem {
   title: string
   tag: string
   at: string
+}
+
+/** 城市偏好：与 stores/city.ts 的四个字段对应，落库用 */
+export interface CityPreference {
+  currentCityId: number | null
+  selectionSource: 'location' | 'manual' | 'default'
 }

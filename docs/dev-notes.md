@@ -7,10 +7,10 @@
 以首页为例：
 
 ```
-pages/index/index.vue
+pages/culture/index.vue
   onShow → cityStore.init() → load()
-    load() 调 services/api.ts 的三个方法
-      api.ts：USE_MOCK ? mock.xxx() : http.get(...)
+    load() 调 services/culture.ts 的 getHome
+      culture.ts：USE_MOCK ? mock.getHome() : http.get(...)
         mock.ts 读 demo-data.ts，加延迟后返回
         （接后端后走 http.ts → uni.request → 解响应包）
   结果写进 ref，模板按 loading / error / 空 / 有数据 四个分支渲染
@@ -20,11 +20,11 @@ pages/index/index.vue
 
 ## 加一个页面
 
-1. 在 `src/pages/` 下建目录，写 `index.vue`；
-2. `src/pages.json` 的 `pages` 数组里加一条（`navigationStyle: "custom"`，因为所有页面都自绘导航栏）；
-3. 要出现在底部导航里，改 `components/s-tabbar.vue` 的 `tabs` 数组（`path` 要和 pages.json 对齐）。
+1. 主包页面放 `src/pages/`，详情类页面放 `src/pages-sub/`（分包，见 pages.json 的 `subPackages`）；
+2. `src/pages.json` 里加一条（`navigationStyle: "custom"`，因为所有页面都自绘导航栏）；
+3. 要出现在底部导航里，改 `components/common/s-tabbar.vue` 的 `tabs` 数组（`path` 要和 pages.json 对齐）。
 
-不做底部导航的页面（比如详情页）用 `uni.navigateTo` 进，页面左上角自己画返回键，参考 `pages/article/index.vue` 的 `back()`：它先看 `getCurrentPages().length`，栈里没上一页就退回首页。
+不做底部导航的页面用 `uni.navigateTo` 进，头部直接用 `components/common/page-header.vue`，它已经处理了状态栏高度和"栈里没上一页就退回文化首页"。
 
 ## 加一条内容
 
@@ -57,7 +57,7 @@ pages/index/index.vue
 所以图标和插画都是 PNG。别想着直接照搬 Web 版的 SVG 组件。
 
 **`getSystemInfoSync` 是同步接口，只在启动时调一次。**
-`utils/system.ts` 里缓存在 reactive 对象里，页面直接取 `system.statusBarHeight`，不要在模板里反复调。
+`stores/app.ts` 里缓存在 `system` 对象上，页面直接取 `app.system.statusBarHeight`，不要在模板里反复调。
 
 **页面滚动和 `scroll-view` 不要打架。**
 首页、城市页、我的页用页面级滚动（什么都不用包）；问答页的对话区用 `scroll-view`，因为输入框要固定住。

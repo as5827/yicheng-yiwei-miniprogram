@@ -1,25 +1,28 @@
 <script setup lang="ts">
 /**
- * 文章详情。
+ * 文化内容详情。
  *
- * 页面参数只有一个 id：/pages/article/index?id=xxx
- * 进来先拉正文，成功后再记一次浏览（失败不影响阅读）。
+ * 参数只有一个 id：/pages-sub/culture/detail?id=xxx
+ * 正文拿到后再记一次浏览，记录失败不影响阅读。
  *
- * 收藏按钮读的是 user store 的 isCollected，点一下先本地切换再请求，
- * 请求失败要回滚 —— 现在没做回滚，因为 Demo 里只有"成功"这一种结果；
- * 接真后端后请补上 try/catch 回滚。
+ * 分享按钮按平台能力显示：H5 没有小程序转发，就退化成复制文案；
+ * 两个能力都没有时整颗按钮不渲染，不给用户一个必然失败的入口。
  */
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import SIcon from '../../components/s-icon.vue'
-import SSkeleton from '../../components/s-skeleton.vue'
-import SError from '../../components/s-error.vue'
-import { getCulture } from '../../services/api'
+import PageHeader from '../../components/common/page-header.vue'
+import SIcon from '../../components/common/s-icon.vue'
+import SSkeleton from '../../components/common/s-skeleton.vue'
+import SError from '../../components/common/s-error.vue'
+import { getCulture } from '../../services/culture'
 import type { Article } from '../../services/types'
+import { copyShareText } from '../../platform/share'
+import { useAppStore } from '../../stores/app'
 import { useUserStore } from '../../stores/user'
-import { system } from '../../utils/system'
-import { toast, toastError } from '../../utils/toast'
+import { errorText } from '../../utils/error'
+import { toast } from '../../utils/toast'
 
+const app = useAppStore()
 const userStore = useUserStore()
 
 const article = ref<Article | null>(null)
@@ -28,16 +31,16 @@ const error = ref('')
 const id = ref('')
 
 const collected = computed(() => (article.value ? userStore.isCollected(article.value.id) : false))
+const canShare = computed(() => app.share.appMessage || app.share.copyLink)
 
 async function load() {
   loading.value = true
   error.value = ''
   try {
     article.value = await getCulture(id.value)
-    // 记一次浏览，失败不打扰用户
     userStore.view(id.value)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : '加载失败'
+    error.value = errorText(e)
   } finally {
     loading.value = false
   }
@@ -46,7 +49,7 @@ async function load() {
 onLoad((query) => {
   id.value = (query?.id as string) ?? ''
   if (!id.value) {
-    error.value = '缺少文章 id'
+    error.value = '缺少内容 id'
     loading.value = false
     return
   }
@@ -59,35 +62,25 @@ async function toggleCollect() {
     const on = await userStore.toggle(article.value.id)
     toast(on ? '已收藏' : '已取消收藏')
   } catch (e) {
-    toastError(e, '收藏失败')
+    toast(errorText(e, '收藏失败'))
   }
 }
 
-function back() {
-  const pages = getCurrentPages()
-  if (pages.length > 1) uni.navigateBack()
-  else uni.reLaunch({ url: '/pages/index/index' })
-}
-
 function share() {
-  // 小程序里真正的分享要开 onShareAppMessage，这里只给个提示
-  toast('右上角菜单里可以转发')
+  if (!article.value) return
+  copyShareText(`${article.value.title} · 一城一味`)
 }
 </script>
 
 <template>
   <view class="page">
-    <!-- 顶部 -->
-    <view class="bar" :style="{ paddingTop: system.statusBarHeight + 'px' }">
-      <view class="bar__inner">
-        <view class="bar__btn" @tap="back">
-          <SIcon name="back" :size="18" />
+    <PageHeader title="" sub="" back>
+      <template #right>
+        <view v-if="canShare" class="hdr__share" @tap="share">
+          <SIcon name="share" :size="16" />
         </view>
-        <view class="bar__btn" @tap="share">
-          <SIcon name="share" :size="17" />
-        </view>
-      </view>
-    </view>
+      </template>
+    </PageHeader>
 
     <view v-if="loading" class="pad">
       <SSkeleton variant="line" :height="180" />
@@ -109,7 +102,7 @@ function share() {
         </view>
       </view>
 
-      <!-- 标题区 -->
+      <!-- 标题 -->
       <view class="head">
         <text class="head__title">{{ article.title }}</text>
         <view class="head__meta">
@@ -125,17 +118,15 @@ function share() {
       <view class="body">
         <text v-for="(p, i) in article.body" :key="i" class="para">{{ p }}</text>
 
-        <!-- 引文 -->
         <view v-if="article.quote" class="quote">
           <text class="quote__text">{{ article.quote.text }}</text>
           <text class="quote__from">—— {{ article.quote.from }}</text>
         </view>
 
-        <!-- 小贴士 -->
         <view v-if="article.tips && article.tips.length" class="tips">
           <view class="tips__head">
             <SIcon name="spark" :size="13" />
-            <text class="tips__title">怎么听出来</text>
+            <text class="tips__title">看点提示</text>
           </view>
           <view v-for="(t, i) in article.tips" :key="i" class="tip">
             <view class="tip__dot" />
@@ -144,7 +135,6 @@ function share() {
         </view>
       </view>
 
-      <!-- 底部来源 -->
       <view class="src">
         <text class="src__text">资料来源：{{ article.source }}</text>
         <text class="src__text">本页内容仅限河南省，未经授权请勿转载</text>
@@ -156,9 +146,9 @@ function share() {
           <SIcon name="bookmark" :size="17" :active="collected" />
           <text class="actions__collect-text">{{ collected ? '已收藏' : '收藏' }}</text>
         </view>
-        <view class="actions__share" @tap="share">
+        <view v-if="canShare" class="actions__share" @tap="share">
           <SIcon name="share" :size="16" />
-          <text class="actions__share-text">分享</text>
+          <text class="actions__share-text">{{ app.share.appMessage ? '分享' : '复制' }}</text>
         </view>
       </view>
     </block>
@@ -170,17 +160,7 @@ function share() {
   padding-bottom: r(90);
 }
 
-/* 顶部按钮 */
-.bar {
-  background: $paper;
-}
-.bar__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: r(6) r(14);
-}
-.bar__btn {
+.hdr__share {
   width: r(32);
   height: r(32);
   border-radius: 50%;
@@ -192,18 +172,17 @@ function share() {
 }
 
 .pad {
-  padding: r(10) r(18);
+  padding: r(10) $gap-page;
 }
 .gap {
   height: r(10);
 }
 
-/* 封面 */
 .cover {
   position: relative;
-  margin: r(4) r(18) 0;
+  margin: r(4) $gap-page 0;
   height: r(180);
-  border-radius: r(18);
+  border-radius: $radius-lg;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -237,9 +216,8 @@ function share() {
   letter-spacing: r(0.5);
 }
 
-/* 标题 */
 .head {
-  padding: r(16) r(18) 0;
+  padding: r(16) $gap-page 0;
 }
 .head__title {
   font-family: $serif;
@@ -265,20 +243,18 @@ function share() {
   color: $ink-3;
 }
 
-/* 正文 */
 .body {
-  padding: r(14) r(18) 0;
+  padding: r(14) $gap-page 0;
 }
 .para {
   display: block;
   margin-bottom: r(14);
   font-size: r(13.5);
-  line-height: 1.95;
+  line-height: $lh-prose;
   color: $ink-2;
   text-align: justify;
 }
 
-/* 引文 */
 .quote {
   margin: r(6) 0 r(16);
   padding: r(12) r(14);
@@ -299,7 +275,6 @@ function share() {
   color: #8a5a4d;
 }
 
-/* 小贴士 */
 .tips {
   padding: r(13);
   border-radius: r(12);
@@ -337,9 +312,8 @@ function share() {
   color: $ink-2;
 }
 
-/* 来源 */
 .src {
-  margin: r(18) r(18) r(10);
+  margin: r(18) $gap-page r(10);
   padding-top: r(12);
   border-top: 1px solid $line-2;
 }
@@ -350,7 +324,6 @@ function share() {
   line-height: 1.9;
 }
 
-/* 操作条 */
 .actions {
   position: fixed;
   left: 0;
@@ -358,7 +331,7 @@ function share() {
   bottom: 0;
   display: flex;
   align-items: center;
-  padding: r(9) r(18);
+  padding: r(9) $gap-page;
   padding-bottom: calc(r(9) + env(safe-area-inset-bottom));
   background: $paper-2;
   border-top: 1px solid $line;
@@ -369,7 +342,7 @@ function share() {
   align-items: center;
   justify-content: center;
   height: r(38);
-  border-radius: r(999);
+  border-radius: $radius-pill;
   border: 1px solid $clay;
   margin-right: r(10);
 }
@@ -383,12 +356,12 @@ function share() {
   color: $clay;
 }
 .actions__collect.on .actions__collect-text {
-  color: #fff;
+  color: $ink-inverse;
 }
 .actions__share {
   width: r(76);
   height: r(38);
-  border-radius: r(999);
+  border-radius: $radius-pill;
   background: $paper-3;
   display: flex;
   align-items: center;
@@ -398,21 +371,5 @@ function share() {
   margin-left: r(4);
   font-size: r(12);
   color: $ink-2;
-}
-
-.tone-clay {
-  background: $clay-soft;
-}
-.tone-celadon {
-  background: $celadon-soft;
-}
-.tone-ochre {
-  background: $ochre-soft;
-}
-.tone-plum {
-  background: $plum-soft;
-}
-.tone-paper {
-  background: $paper-3;
 }
 </style>

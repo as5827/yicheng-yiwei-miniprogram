@@ -1,24 +1,71 @@
 {
   "pages": [
     {
-      "path": "pages/index/index",
-      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+      "path": "pages/culture/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f7f2e7",
+        "enablePullDownRefresh": true
+      }
     },
     {
       "path": "pages/city/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f7f2e7",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/city/select",
       "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
     },
     {
-      "path": "pages/ask/index",
+      "path": "pages/ai/index",
       "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
     },
     {
-      "path": "pages/me/index",
-      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
-    },
+      "path": "pages/user/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f7f2e7",
+        "enablePullDownRefresh": true
+      }
+    }
+  ],
+  "subPackages": [
     {
-      "path": "pages/article/index",
-      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+      "root": "pages-sub",
+      "pages": [
+        {
+          "path": "culture/detail",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "city/attraction",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "city/route",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "ai/history",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "user/settings",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "user/collections",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "user/history",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        }
+      ]
     }
   ],
   "globalStyle": {
