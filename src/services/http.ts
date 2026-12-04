@@ -37,7 +37,8 @@ export async function request<T>(method: Method, path: string, options: RequestO
   return new Promise<T>((resolve, reject) => {
     uni.request({
       url,
-      method,
+      // uni.request 的类型定义里漏了 PATCH，运行时支持，这里只绕类型检查
+      method: method as 'GET' | 'POST' | 'DELETE' | 'OPTIONS' | 'HEAD' | 'PUT' | 'TRACE' | 'CONNECT',
       data: options.data as Record<string, unknown> | undefined,
       header: {
         'content-type': 'application/json',

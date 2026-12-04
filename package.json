@@ -1,8 +1,12 @@
 {
   "name": "ycyw-miniprogram",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "一城一味 · 河南地域文化小程序（uni-app / Vue 3 / TypeScript）",
+  "engines": {
+    "node": ">=22.12 <23",
+    "npm": ">=10"
+  },
   "scripts": {
     "dev:mp-weixin": "uni -p mp-weixin",
     "dev:mp-alipay": "uni -p mp-alipay",
@@ -10,7 +14,8 @@
     "build:mp-weixin": "uni build -p mp-weixin",
     "build:mp-alipay": "uni build -p mp-alipay",
     "build:h5": "uni build",
-    "type-check": "vue-tsc --noEmit"
+    "type-check": "vue-tsc --noEmit",
+    "format": "prettier --write \"src/**/*.{vue,ts,scss}\""
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-5030420261029002",
@@ -26,8 +31,10 @@
     "@dcloudio/uni-cli-shared": "3.0.0-5030420261029002",
     "@dcloudio/vite-plugin-uni": "3.0.0-5030420261029002",
     "@vue/runtime-core": "^3.4.21",
+    "prettier": "^3.10.2",
     "sass": "^1.77.0",
     "typescript": "^5.4.5",
-    "vite": "5.2.8"
+    "vite": "5.2.8",
+    "vue-tsc": "^2.2.12"
   }
 }

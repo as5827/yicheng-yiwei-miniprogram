@@ -67,8 +67,9 @@ async function loadActiveSession() {
   }
 }
 
-function onInput(e: { detail: { value: string } }) {
-  draft.value = e.detail.value
+/** 小程序的事件对象带 detail.value，H5 的 DOM 事件类型里没有这个字段，所以这里做一次窄化 */
+function onInput(e: Event) {
+  draft.value = (e as unknown as { detail: { value: string } }).detail.value
 }
 
 async function send(text?: string) {

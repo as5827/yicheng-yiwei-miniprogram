@@ -6,10 +6,14 @@
 
 ## 跑起来
 
+环境固定为 **Node 22.x + npm 10+**：`.nvmrc` 写的是 `22`，`package.json` 的 `engines` 会把其他大版本拦下来。本机没有 nvm 的话，装一个再 `nvm use` / `fnm use`，别两个人各跑一个 Node 大版本——uni-app 的编译产物会不一致。
+
 ```bash
-npm install                          # .npmrc 已放宽 peer 校验：uni-app 的 vue 版本和 pinia 的声明有冲突
+npm ci                              # 首次拉代码：严格按 package-lock 安装
 npm run dev:mp-weixin               # 产物在 dist/dev/mp-weixin
 ```
+
+`.npmrc` 已放宽 peer 校验（uni-app 的 vue 版本和 pinia 的声明有冲突），这个文件跟着仓库走，不要本地改。
 
 然后用微信开发者工具"导入项目"，目录选 `dist/dev/mp-weixin`，AppID 填你自己的（或选测试号）。
 
@@ -20,6 +24,13 @@ npm run dev:h5                      # 浏览器打开 http://localhost:5173
 ```
 
 生产构建用 `npm run build:mp-weixin`，产物在 `dist/build/mp-weixin`。
+
+提交前跑这两条，两条都过再推：
+
+```bash
+npm run type-check                  # vue-tsc，strict 模式
+npm run format                      # prettier 按 .prettierrc.json 统一格式
+```
 
 ## 目录
 
@@ -168,7 +179,8 @@ powershell -File tools/render.ps1   # 用本机 Edge 截成透明底 PNG，写�
 
 ## 协作约定
 
-- **分支**：`main` 保持可编译。个人改动用 `feat/xxx`，改完提 PR 自己看一眼再合。
+- **分支**：`master` 保持可编译，谁都不直接往上推；个人改动走 `feat/xxx`，做完自己看一眼再提 PR 合并。
+- **行尾**：`.gitattributes` 已锁定 LF，Windows 上也不要改 `core.autocrlf`，否则又是整文件 diff。
 - **提交信息**：一句话说清做了什么，能带上前缀更好，例如 `feat(ask): 支持从链接直接提问`、`fix(city): 手动选城后刷新不再跳回定位城市`。
 - **注释**：只写"为什么"，不写"是什么"。`// 设置标题` 这种就别写了；`// 定位不改 current，否则会覆盖用户的手动选择` 这种要写。
 - **改动前看文件头**：`stores/city.ts`、`services/config.ts`、`components/common/s-tabbar.vue` 三个文件头写了设计取舍，改之前先读一眼。
