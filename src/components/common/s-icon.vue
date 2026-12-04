@@ -4,7 +4,6 @@
  *
  * 小程序不支持内联 SVG，所以图标是 PNG（由 tools/make-assets.mjs 从线稿导出）。
  * 只有 tab 用的四个图标有选中色（clay），其余都是墨色。
- * 新增图标：在 tools/make-assets.mjs 里加一条 path，重跑导出脚本。
  */
 import { computed } from 'vue'
 

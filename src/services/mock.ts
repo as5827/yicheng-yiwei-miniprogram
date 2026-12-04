@@ -2,13 +2,16 @@
  * Demo 版数据层：把后端的接口在本地实现一遍。
  *
  * 目的只有一个 —— 让小程序不接后端也能完整点一遍。
- * 接真后端时把 services/api.ts 里的 USE_MOCK 改成 false，本文件就不用管了。
+ * 接真后端时把 services/config.ts 里的 USE_MOCK 改成 false，本文件就不用管了。
  *
- * 这里刻意保留了后端的两个行为，方便前端提前适配：
- *   1. 每个接口都有 150~400ms 的延迟，加载态才有意义；
- *   2. 找不到的数据抛 40401，前端走同一套错误分支。
+ * 刻意保留后端的三个行为，方便前端提前适配：
+ *   1. 每个接口都有 150~400ms 延迟，加载态才有意义；
+ *   2. 找不到的数据抛 40401，前端走同一套错误分支；
+ *   3. 会话、收藏、浏览记录都按当前身份存本地，换账号读不到上一个人的数据。
  */
 
+import { getAuth, saveAuth } from '../platform/auth'
+import { storage } from '../platform/storage'
 import {
   articles,
   attractions,
@@ -18,18 +21,26 @@ import {
   offScopeKeywords,
   routes
 } from './demo-data'
+import { attractionExtras, routeExtras, seedSessions } from './demo-extra'
+import { ApiError } from './error'
 import type {
   Article,
   ArticleListItem,
   Attraction,
+  AttractionDetail,
   Category,
   ChatResult,
+  ChatSession,
   City,
   CityRoute,
+  FeedbackRating,
   HistoryItem,
+  HomeData,
   Me,
+  Overview,
   Paged,
-  ResolveResult
+  ResolveResult,
+  RouteDetail
 } from './types'
 
 /* ------------------------------ 小工具 ------------------------------ */
@@ -37,35 +48,10 @@ import type {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const delay = () => sleep(150 + Math.random() * 250)
 
-/** 与后端 ApiError 对应：code 走同一套业务码 */
-export class ApiError extends Error {
-  code: number
-  constructor(code: number, message: string) {
-    super(message)
-    this.name = 'ApiError'
-    this.code = code
-  }
-}
-
-const STORAGE_COLLECTIONS = 'ycyw:collections'
-const STORAGE_HISTORY = 'ycyw:history'
-
-function readStorage<T>(key: string, fallback: T): T {
-  try {
-    const raw = uni.getStorageSync(key)
-    return raw ? (JSON.parse(raw as string) as T) : fallback
-  } catch {
-    return fallback
-  }
-}
-
-function writeStorage(key: string, value: unknown) {
-  try {
-    uni.setStorageSync(key, JSON.stringify(value))
-  } catch {
-    // 存储满了就算了，演示环境不阻塞主流程
-  }
-}
+const KEY_COLLECTIONS = 'collections'
+const KEY_HISTORY = 'history'
+const KEY_SESSIONS = 'ai:sessions'
+const KEY_FEEDBACK = 'ai:feedback'
 
 function toListItem(a: Article): ArticleListItem {
   const { body, quote, tips, source, reviewedAt, ...rest } = a
@@ -77,6 +63,14 @@ function toListItem(a: Article): ArticleListItem {
   return rest
 }
 
+function overviewOf(cityId: number): Overview {
+  return {
+    articles: articles.filter((a) => a.cityId === null || a.cityId === cityId).length,
+    attractions: attractions.filter((x) => x.cityId === cityId).length,
+    routes: routes.filter((r) => r.cityId === cityId).length
+  }
+}
+
 /* ------------------------------ 城市 ------------------------------ */
 
 export async function getCities(): Promise<City[]> {
@@ -84,17 +78,54 @@ export async function getCities(): Promise<City[]> {
   return cities.filter((c) => c.enabled)
 }
 
-export async function getCitySpots(cityId: number): Promise<{ attractions: Attraction[]; route: CityRoute | null }> {
+export async function getCity(id: number): Promise<City> {
   await delay()
+  const hit = cities.find((c) => c.id === id)
+  if (!hit) throw new ApiError(40401, '城市不存在或已下线')
+  return hit
+}
+
+export async function getAttractions(cityId: number): Promise<Attraction[]> {
+  await delay()
+  return attractions.filter((a) => a.cityId === cityId).sort((a, b) => a.order - b.order)
+}
+
+export async function getAttraction(id: string): Promise<AttractionDetail> {
+  await delay()
+  const hit = attractions.find((a) => a.id === id)
+  if (!hit) throw new ApiError(40401, '景点不存在或已下线')
+  const extra = attractionExtras[id]
   return {
-    attractions: attractions.filter((a) => a.cityId === cityId).sort((a, b) => a.order - b.order),
-    route: routes.find((r) => r.cityId === cityId) ?? null
+    ...hit,
+    intro: extra?.intro ?? [hit.brief],
+    address: extra?.address ?? '',
+    hours: extra?.hours ?? '',
+    tips: extra?.tips ?? [],
+    source: extra?.source ?? ''
+  }
+}
+
+export async function getRoutes(cityId: number): Promise<CityRoute[]> {
+  await delay()
+  return routes.filter((r) => r.cityId === cityId)
+}
+
+export async function getRoute(id: string): Promise<RouteDetail> {
+  await delay()
+  const hit = routes.find((r) => r.id === id)
+  if (!hit) throw new ApiError(40401, '路线不存在或已下线')
+  const extra = routeExtras[id]
+  return {
+    ...hit,
+    intro: extra?.intro ?? '',
+    tips: extra?.tips ?? [],
+    source: extra?.source ?? ''
   }
 }
 
 /**
  * 坐标 → 城市。真实项目由服务端调逆地理编码再做映射，
- * 这里用「离哪个城市中心近」近似；超过阈值就认为在省外。
+ * 这里用「离哪个城市中心近」近似；超过阈值就当省外。
  */
 export async function resolveCity(payload: {
   latitude: number
@@ -127,13 +158,15 @@ export async function getCategories(): Promise<Category[]> {
  * 列表。城市过滤规则和后端一致：
  * city_id 为空（省级通用）或等于当前城市，都算命中。
  */
-export async function getCultures(q: {
-  page?: number
-  pageSize?: number
-  cityId?: number | null
-  categoryId?: string
-  keyword?: string
-} = {}): Promise<Paged<ArticleListItem>> {
+export async function getCultures(
+  q: {
+    page?: number
+    pageSize?: number
+    cityId?: number | null
+    categoryId?: string
+    keyword?: string
+  } = {}
+): Promise<Paged<ArticleListItem>> {
   await delay()
   const page = Math.max(1, q.page ?? 1)
   const pageSize = Math.min(50, q.pageSize ?? 20)
@@ -167,12 +200,20 @@ export async function getCulture(id: string): Promise<Article> {
   return hit
 }
 
-export async function getOverview(cityId: number): Promise<{ articles: number; attractions: number; routes: number }> {
+export async function getOverview(cityId: number): Promise<Overview> {
   await delay()
+  return overviewOf(cityId)
+}
+
+/** 首页聚合：统计、分类、今日一味、列表一次返回，避免串行请求（方案 4.5） */
+export async function getHome(cityId: number): Promise<HomeData> {
+  await delay()
+  const list = await getCultures({ cityId, pageSize: 20 })
   return {
-    articles: articles.filter((a) => a.cityId === null || a.cityId === cityId).length,
-    attractions: attractions.filter((x) => x.cityId === cityId).length,
-    routes: routes.filter((r) => r.cityId === cityId).length
+    overview: overviewOf(cityId),
+    categories,
+    featured: list.list.find((a) => a.cityId === null) ?? list.list[0] ?? null,
+    list
   }
 }
 
@@ -180,6 +221,13 @@ export async function getOverview(cityId: number): Promise<{ articles: number; a
 
 const chatHits: number[] = []
 let conversationSeq = 0
+
+function readSessions(): ChatSession[] {
+  const saved = storage.get<ChatSession[] | null>(KEY_SESSIONS, null)
+  if (saved) return saved
+  storage.set(KEY_SESSIONS, seedSessions)
+  return seedSessions
+}
 
 /** 检索：先按城市范围过滤，再按关键词打分，取前两条 */
 function retrieve(question: string, cityId: number | null) {
@@ -205,7 +253,11 @@ function retrieve(question: string, cityId: number | null) {
  * ok 正常作答 / low 资料不足 / offscope 超出河南范围。
  * 这三种都不算错误，页面按 state 渲染不同气泡。
  */
-export async function chat(input: { conversationId?: string; question: string; cityId: number | null }): Promise<ChatResult> {
+export async function chat(input: {
+  conversationId?: string
+  question: string
+  cityId: number | null
+}): Promise<ChatResult> {
   const now = Date.now()
   while (chatHits.length && now - chatHits[0] > 60_000) chatHits.shift()
   if (chatHits.length >= 5) {
@@ -236,7 +288,8 @@ export async function chat(input: { conversationId?: string; question: string; c
   if (chunks.length === 0) {
     return {
       conversationId,
-      answer: '这个问题我目前的资料里没有收录，先不乱讲。可以换个更具体的问法，比如某一座城市、某一项非遗或某件器物。',
+      answer:
+        '这个问题我目前的资料里没有收录，先不乱讲。可以换个更具体的问法，比如某一座城市、某一项非遗或某件器物。',
       sources: [],
       state: 'low',
       debug: { hits: 0, ms: 0 }
@@ -252,43 +305,114 @@ export async function chat(input: { conversationId?: string; question: string; c
   }
 }
 
+export async function listConversations(): Promise<ChatSession[]> {
+  await delay()
+  return readSessions().slice().sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
+}
+
+export async function getConversation(id: string): Promise<ChatSession | null> {
+  await sleep(60)
+  return readSessions().find((s) => s.id === id) ?? null
+}
+
+export async function saveConversation(session: ChatSession): Promise<ChatSession> {
+  await sleep(60)
+  const rows = readSessions().filter((s) => s.id !== session.id)
+  rows.unshift(session)
+  storage.set(KEY_SESSIONS, rows.slice(0, 20))
+  return session
+}
+
+export async function deleteConversation(id: string): Promise<{ ok: boolean }> {
+  await sleep(80)
+  storage.set(
+    KEY_SESSIONS,
+    readSessions().filter((s) => s.id !== id)
+  )
+  return { ok: true }
+}
+
+export async function submitFeedback(messageKey: string, rating: FeedbackRating): Promise<{ ok: boolean }> {
+  await sleep(120)
+  const rows = storage.get<Record<string, FeedbackRating>>(KEY_FEEDBACK, {})
+  rows[messageKey] = rating
+  storage.set(KEY_FEEDBACK, rows)
+  return { ok: true }
+}
+
 /* ------------------------------ 用户 ------------------------------ */
 
 export async function getMe(): Promise<Me> {
   await sleep(80)
-  return { id: 'guest', nickname: '游客', isGuest: true }
+  const auth = getAuth()
+  return {
+    id: auth.userId,
+    nickname: auth.nickname,
+    avatar: auth.avatar,
+    isGuest: auth.isGuest,
+    joinedAt: auth.isGuest ? undefined : '2026-11-30'
+  }
+}
+
+export async function updateMe(patch: { nickname?: string; avatar?: string }): Promise<Me> {
+  await sleep(150)
+  const auth = getAuth()
+  saveAuth({ ...auth, ...patch })
+  return getMe()
 }
 
 export async function listCollections(): Promise<ArticleListItem[]> {
   await delay()
-  const ids = readStorage<string[]>(STORAGE_COLLECTIONS, [])
+  const ids = storage.get<string[]>(KEY_COLLECTIONS, [])
   return ids
     .map((id) => articles.find((a) => a.id === id))
     .filter((a): a is Article => Boolean(a))
     .map(toListItem)
 }
 
-export async function toggleCollection(articleId: string, on: boolean): Promise<{ collected: boolean; total: number }> {
+export async function toggleCollection(
+  articleId: string,
+  on: boolean
+): Promise<{ collected: boolean; total: number }> {
   await sleep(120)
   if (!articles.some((a) => a.id === articleId)) throw new ApiError(40401, '内容不存在或已下线')
-  const ids = new Set(readStorage<string[]>(STORAGE_COLLECTIONS, []))
+  const ids = new Set(storage.get<string[]>(KEY_COLLECTIONS, []))
   if (on) ids.add(articleId)
   else ids.delete(articleId)
   const next = Array.from(ids)
-  writeStorage(STORAGE_COLLECTIONS, next)
+  storage.set(KEY_COLLECTIONS, next)
   return { collected: on, total: next.length }
 }
 
 export async function listHistory(): Promise<HistoryItem[]> {
   await sleep(80)
-  return readStorage<HistoryItem[]>(STORAGE_HISTORY, [])
+  return storage.get<HistoryItem[]>(KEY_HISTORY, [])
 }
 
 export async function recordView(articleId: string): Promise<{ ok: boolean }> {
   const a = articles.find((x) => x.id === articleId)
   if (!a) return { ok: false }
-  const rows = readStorage<HistoryItem[]>(STORAGE_HISTORY, []).filter((h) => h.id !== articleId)
+  const rows = storage.get<HistoryItem[]>(KEY_HISTORY, []).filter((h) => h.id !== articleId)
   rows.unshift({ id: a.id, title: a.title, tag: a.tag, at: new Date().toISOString() })
-  writeStorage(STORAGE_HISTORY, rows.slice(0, 30))
+  storage.set(KEY_HISTORY, rows.slice(0, 30))
+  return { ok: true }
+}
+
+/** 城市偏好：后端落库后多端一致，本地仍保留一份用于冷启动恢复 */
+export async function setCityPreference(pref: {
+  currentCityId: number | null
+  selectionSource: 'location' | 'manual' | 'default'
+}): Promise<{ ok: boolean }> {
+  await sleep(60)
+  storage.set('city:preference', pref)
+  return { ok: true }
+}
+
+export async function clearUserRecords(): Promise<{ ok: boolean }> {
+  await sleep(120)
+  storage.remove(KEY_COLLECTIONS)
+  storage.remove(KEY_HISTORY)
+  storage.remove(KEY_SESSIONS)
+  storage.remove(KEY_FEEDBACK)
   return { ok: true }
 }

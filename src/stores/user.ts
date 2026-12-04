@@ -1,16 +1,27 @@
 /**
- * 用户态。
+ * 用户态：游客 / 登录、收藏、浏览记录。
  *
- * Demo 阶段恒为游客：身份是本地生成的游客标识，收藏和浏览记录存在本机存储里。
- * 接登录后，这里换成拿到 openid 再调后端，方法名保持不变即可。
+ * Demo 阶段默认游客：身份是平台适配层给的设备标识，收藏和浏览记录存在本机。
+ * 接登录后把 services/user.ts 换成真实接口即可，这里的方法名不变。
  */
 
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { getMe, listCollections, listHistory, recordView, toggleCollection } from '../services/api'
+import {
+  clearUserRecords,
+  getMe,
+  listCollections,
+  listHistory,
+  recordView,
+  toggleCollection,
+  updateMe
+} from '../services/user'
 import type { HistoryItem, Me } from '../services/types'
+import { useAppStore } from './app'
 
 export const useUserStore = defineStore('user', () => {
+  const app = useAppStore()
+
   const me = ref<Me | null>(null)
   const collectionIds = ref<string[]>([])
   const history = ref<HistoryItem[]>([])
@@ -30,8 +41,8 @@ export const useUserStore = defineStore('user', () => {
     history.value = await listHistory()
   }
 
-  async function init() {
-    if (inited.value) return
+  async function init(force = false) {
+    if (inited.value && !force) return
     loading.value = true
     try {
       const [user, cols, hist] = await Promise.all([getMe(), listCollections(), listHistory()])
@@ -66,6 +77,32 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  async function signIn() {
+    await app.signIn()
+    await init(true)
+    return me.value
+  }
+
+  async function signOut() {
+    app.signOut()
+    // 身份变了，收藏与浏览记录跟着换一份
+    inited.value = false
+    await init(true)
+  }
+
+  async function updateProfile(patch: { nickname?: string; avatar?: string }) {
+    me.value = await updateMe(patch)
+    app.auth.nickname = me.value.nickname
+    app.auth.avatar = me.value.avatar
+    return me.value
+  }
+
+  async function clearRecords() {
+    await clearUserRecords()
+    collectionIds.value = []
+    history.value = []
+  }
+
   return {
     me,
     loading,
@@ -79,6 +116,10 @@ export const useUserStore = defineStore('user', () => {
     toggle,
     view,
     refreshCollections,
-    refreshHistory
+    refreshHistory,
+    signIn,
+    signOut,
+    updateProfile,
+    clearRecords
   }
 })

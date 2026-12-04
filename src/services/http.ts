@@ -1,31 +1,16 @@
 /**
- * 真实后端的请求封装（现在没启用，先把壳写好）。
+ * 真实后端的请求封装（当前 USE_MOCK = true，没启用）。
  *
  * 约定与后端一致：
  *   - 所有接口返回 { code, message, data, traceId }；
  *   - code !== 0 一律抛 ApiError，页面只处理 ApiError；
- *   - 业务码和 HTTP 状态码是两套，前端按 code 兜底。
- *
- * 启用的方法：把 services/api.ts 里的 USE_MOCK 改成 false，
- * 再把下面的 BASE_URL 换成自己的域名（小程序需要在后台配 request 合法域名）。
+ *   - 鉴权头从 platform/auth 取，不再自己读存储。
  */
 
+import { BASE_URL } from './config'
+import { ApiError } from './error'
 import type { Envelope } from './types-extra'
-
-/** TODO: 换成真实网关地址，例如 https://api.your-domain.com/api/v1 */
-const BASE_URL = 'https://api.example.com/api/v1'
-
-export class ApiError extends Error {
-  code: number
-  traceId: string
-
-  constructor(code: number, message: string, traceId = '') {
-    super(message)
-    this.name = 'ApiError'
-    this.code = code
-    this.traceId = traceId
-  }
-}
+import { getAuth } from '../platform/auth'
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 
@@ -47,6 +32,7 @@ function buildQuery(query?: RequestOptions['query']): string {
 
 export async function request<T>(method: Method, path: string, options: RequestOptions = {}): Promise<T> {
   const url = BASE_URL + path + buildQuery(options.query)
+  const auth = getAuth()
 
   return new Promise<T>((resolve, reject) => {
     uni.request({
@@ -55,8 +41,9 @@ export async function request<T>(method: Method, path: string, options: RequestO
       data: options.data as Record<string, unknown> | undefined,
       header: {
         'content-type': 'application/json',
-        // 演示阶段用本地生成的游客标识；接登录后换成 Authorization
-        'x-guest-id': uni.getStorageSync('ycyw:guest-id') || 'guest'
+        // 登录后带 token；游客态带设备标识，后端据此建临时会话
+        ...(auth.token ? { Authorization: `Bearer ${auth.token}` } : {}),
+        'x-guest-id': auth.userId
       },
       timeout: 15000,
       success: (res) => {
@@ -72,7 +59,6 @@ export async function request<T>(method: Method, path: string, options: RequestO
         resolve(body.data as T)
       },
       fail: (err) => {
-        // 网络层失败：没网、域名没配、超时
         console.error('[http] 请求失败', url, err)
         reject(new ApiError(50001, '连不上服务端，检查网络或域名白名单'))
       }
@@ -83,5 +69,6 @@ export async function request<T>(method: Method, path: string, options: RequestO
 export const http = {
   get: <T>(path: string, query?: RequestOptions['query']) => request<T>('GET', path, { query }),
   post: <T>(path: string, data?: unknown) => request<T>('POST', path, { data }),
+  patch: <T>(path: string, data?: unknown) => request<T>('PATCH', path, { data }),
   del: <T>(path: string) => request<T>('DELETE', path)
 }

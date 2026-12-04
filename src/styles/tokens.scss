@@ -1,0 +1,80 @@
+/**
+ * 设计令牌。
+ *
+ * 对应技术方案 4.2：颜色、字号、间距全部从这里取，页面和组件里不写死数值。
+ * 本文件由 uni.scss 注入到每个 scss 块，所以组件里不用 @import 就能用。
+ *
+ * 尺寸换算：设计稿按 390px 宽画，小程序用 750rpx = 屏幕宽度，
+ * 因此 1px ≈ 1.923rpx。写 r(18) 就是设计稿上的 18px。
+ */
+
+@function r($px) {
+  @return ($px * 1.923) * 1rpx;
+}
+
+/* 一、背景色 */
+$paper: #f7f2e7; // 页面底色
+$paper-2: #fffdf8; // 卡片
+$paper-3: #efe7d7; // 次级底
+$paper-4: #fbf7ee; // 弱提示底
+
+/* 二、主色与辅助色：取自仰韶彩陶的赭红、汝窑的天青 */
+$clay: #a8402e;
+$clay-soft: #f4e3dd;
+$celadon: #6e918c;
+$celadon-soft: #e2ece9;
+$ochre: #b9873c;
+$ochre-soft: #f6ecd9;
+$plum: #6b4763;
+$plum-soft: #eee5ec;
+$white: #ffffff;
+
+/* 三、文字层次 */
+$ink: #241f1a; // 正文
+$ink-2: #57504a; // 次要文字
+$ink-3: #8b8378; // 弱化文字
+$ink-inverse: #fffdf8;
+
+/* 四、边框与分隔 */
+$line: #e6dcc8;
+$line-2: #efe7d6;
+
+/* 五、字号与行高 */
+$fs-caption: r(10);
+$fs-meta: r(10.5);
+$fs-note: r(11.5);
+$fs-body: r(12.5);
+$fs-body-lg: r(13.5);
+$fs-title: r(16);
+$fs-page: r(22);
+$lh-body: 1.9;
+$lh-prose: 1.95;
+
+/* 六、间距、圆角、阴影 */
+$gap-page: r(18);
+$gap-block: r(12);
+$radius-sm: r(8);
+$radius-card: r(16);
+$radius-lg: r(18);
+$radius-pill: r(999);
+$shadow-card: 0 r(2) r(10) rgba(36, 31, 26, 0.04);
+
+/* 字体：标题走衬线，正文走系统黑体。真机衬线可用性见 README「字体」一节 */
+$serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
+$sans: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", sans-serif;
+
+/* 常用混入 */
+@mixin card {
+  background: $paper-2;
+  border: 1px solid $line;
+  border-radius: $radius-card;
+}
+
+@mixin clamp($n) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $n;
+  overflow: hidden;
+}
+
+/* 插画底色：类名由数据里的 tone 字段拼出来，定义成全局类，三处页面共用一份 */

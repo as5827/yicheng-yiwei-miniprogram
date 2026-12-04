@@ -1,40 +1,48 @@
 <script setup lang="ts">
 /**
- * 城市导览。
+ * 城市页。
  *
- * 结构：城市切换 → 城市简介 → 城之胜（景点）→ 半日路线。
- * 切换城市只改 city store，然后重新拉景点；列表数据来自 getCitySpots(cityId)。
+ * 结构：城市简介 → 城之胜（景点）→ 半日路线 → 出口。
+ * 三个接口并行发，城市简介不该等景点列表回来才显示。
  *
- * 注意：这里切换城市用的是 selectManually，会写进 selectionSource = 'manual'，
- * 之后定位就不会再覆盖用户的选择了（规则在 stores/city.ts 顶部写着）。
+ * 这里不提供选城弹层，选城是一个独立页面：
+ * 定位失败、省外、想换城三种场景共用同一个入口，逻辑只写一遍。
  */
 import { ref, watch } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
-import SIcon from '../../components/s-icon.vue'
-import STabBar from '../../components/s-tabbar.vue'
-import SSkeleton from '../../components/s-skeleton.vue'
-import SError from '../../components/s-error.vue'
-import { getCitySpots } from '../../services/api'
-import type { Attraction, CityRoute } from '../../services/types'
+import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
+import SIcon from '../../components/common/s-icon.vue'
+import STabBar from '../../components/common/s-tabbar.vue'
+import SSkeleton from '../../components/common/s-skeleton.vue'
+import SError from '../../components/common/s-error.vue'
+import SEmpty from '../../components/common/s-empty.vue'
+import AttractionCard from '../../components/city/attraction-card.vue'
+import RouteCard from '../../components/city/route-card.vue'
+import { getAttractions, getCity, getRoutes } from '../../services/city'
+import type { Attraction, City, CityRoute } from '../../services/types'
+import { useAppStore } from '../../stores/app'
 import { useCityStore } from '../../stores/city'
-import { system } from '../../utils/system'
+import { errorText } from '../../utils/error'
 
+const app = useAppStore()
 const cityStore = useCityStore()
 
+const city = ref<City | null>(null)
 const attractions = ref<Attraction[]>([])
-const route = ref<CityRoute | null>(null)
+const routes = ref<CityRoute[]>([])
 const loading = ref(true)
 const error = ref('')
 
 async function load() {
+  const id = cityStore.current.id
   loading.value = true
   error.value = ''
   try {
-    const res = await getCitySpots(cityStore.current.id)
-    attractions.value = res.attractions
-    route.value = res.route
+    const [c, spots, lines] = await Promise.all([getCity(id), getAttractions(id), getRoutes(id)])
+    city.value = c
+    attractions.value = spots
+    routes.value = lines
   } catch (e) {
-    error.value = e instanceof Error ? e.message : '加载失败'
+    error.value = errorText(e)
   } finally {
     loading.value = false
   }
@@ -45,116 +53,115 @@ onShow(async () => {
   await load()
 })
 
-// 城市变了就重拉，不用手动调
-watch(() => cityStore.current.id, load)
+watch(
+  () => cityStore.current.id,
+  (id, old) => {
+    if (old !== undefined && id !== old) load()
+  }
+)
 
-function pick(id: number) {
-  cityStore.selectManually(id)
+onPullDownRefresh(async () => {
+  await load()
+  uni.stopPullDownRefresh()
+})
+
+function goSelect() {
+  uni.navigateTo({ url: '/pages/city/select' })
 }
 
-function goHome() {
-  uni.reLaunch({ url: '/pages/index/index' })
+function openAttraction(id: string) {
+  uni.navigateTo({ url: `/pages-sub/city/attraction?id=${id}` })
+}
+
+function openRoute(id: string) {
+  uni.navigateTo({ url: `/pages-sub/city/route?id=${id}` })
+}
+
+function goCulture() {
+  uni.reLaunch({ url: '/pages/culture/index' })
 }
 </script>
 
 <template>
   <view class="page">
-    <view class="head" :style="{ paddingTop: system.statusBarHeight + 'px' }">
+    <view class="head" :style="{ paddingTop: app.system.statusBarHeight + 'px' }">
       <view class="head__inner">
-        <text class="head__title">城市导览</text>
-        <text class="head__sub">选一座城，按它自己的节奏走</text>
-      </view>
-    </view>
-
-    <!-- 城市切换 -->
-    <scroll-view class="cities" scroll-x :show-scrollbar="false">
-      <view class="cities__row">
-        <view
-          v-for="c in cityStore.list"
-          :key="c.id"
-          class="pit"
-          :class="{ on: c.id === cityStore.current.id }"
-          @tap="pick(c.id)"
-        >
-          <text class="pit__text">{{ c.name }}</text>
+        <view class="head__left">
+          <text class="head__title">城市导览</text>
+          <text class="head__sub">选一座城，按它自己的节奏走</text>
+        </view>
+        <view class="switch" @tap="goSelect">
+          <text class="switch__text">切换</text>
+          <SIcon name="chevron-right" :size="12" />
         </view>
       </view>
-    </scroll-view>
-
-    <view class="source">
-      <SIcon name="pin" :size="12" />
-      <text class="source__text">当前城市来源：{{ cityStore.sourceLabel }}</text>
-      <text v-if="cityStore.overridden" class="source__reset" @tap="cityStore.useRecommended()">
-        回到定位城市
-      </text>
-    </view>
-
-    <!-- 城市简介 -->
-    <view class="intro">
-      <view class="intro__head">
-        <text class="intro__name">{{ cityStore.current.name }}</text>
-        <image class="intro__illo" src="/static/illos/mountain.png" mode="aspectFit" />
-      </view>
-      <text class="intro__sub">{{ cityStore.current.subtitle }}</text>
-      <text class="intro__text">{{ cityStore.current.intro }}</text>
-      <view class="tags">
-        <text v-for="t in cityStore.current.tags" :key="t" class="tag">{{ t }}</text>
-      </view>
-    </view>
-
-    <!-- 城之胜 -->
-    <view class="sec">
-      <text class="sec__title">城之胜</text>
-      <text class="sec__hint">{{ attractions.length }} 处</text>
     </view>
 
     <view v-if="loading" class="pad">
+      <SSkeleton variant="line" :height="120" />
+      <view class="gap" />
       <SSkeleton variant="card" />
       <SSkeleton variant="card" />
-    </view>
-    <SError v-else-if="error" :message="error" @retry="load" />
-    <view v-else class="spots">
-      <view v-for="(a, i) in attractions" :key="a.id" class="spot">
-        <view class="spot__idx">
-          <text class="spot__idx-text">{{ i + 1 }}</text>
-        </view>
-        <view class="spot__body">
-          <text class="spot__name">{{ a.name }}</text>
-          <text class="spot__brief">{{ a.brief }}</text>
-          <text class="spot__meta">{{ a.area }} · {{ a.suggest }}</text>
-        </view>
-        <view class="spot__illo" :class="`tone-${a.tone}`">
-          <image class="spot__img" :src="`/static/illos/${a.illo}.png`" mode="aspectFit" />
-        </view>
-      </view>
     </view>
 
-    <!-- 半日路线 -->
-    <block v-if="route">
-      <view class="sec">
-        <text class="sec__title">{{ route.title }}</text>
-        <text class="sec__hint">{{ route.duration }}</text>
-      </view>
-      <view class="route">
-        <view v-for="(s, i) in route.stops" :key="i" class="stop">
-          <view class="stop__line">
-            <view class="stop__dot" />
-            <view v-if="i < route.stops.length - 1" class="stop__bar" />
-          </view>
-          <view class="stop__body">
-            <text class="stop__time">{{ s.time }}</text>
-            <text class="stop__name">{{ s.name }}</text>
-            <text class="stop__note">{{ s.note }}</text>
-          </view>
+    <SError v-else-if="error" :message="error" @retry="load" />
+
+    <block v-else-if="city">
+      <!-- 城市简介 -->
+      <view class="intro">
+        <view class="intro__head">
+          <text class="intro__name">{{ city.name }}</text>
+          <image class="intro__illo" src="/static/illos/mountain.png" mode="aspectFit" />
         </view>
+        <text class="intro__sub">{{ city.subtitle }}</text>
+        <text class="intro__text">{{ city.intro }}</text>
+        <view class="tags">
+          <text v-for="t in city.tags" :key="t" class="tag">{{ t }}</text>
+        </view>
+      </view>
+
+      <view class="source">
+        <SIcon name="pin" :size="12" />
+        <text class="source__text">当前城市来源：{{ cityStore.sourceLabel }}</text>
+        <text v-if="cityStore.canUseRecommended" class="source__reset" @tap="cityStore.useRecommended()">
+          回到 {{ cityStore.recommended?.name }}
+        </text>
+      </view>
+
+      <!-- 城之胜 -->
+      <view class="sec">
+        <text class="sec__title">城之胜</text>
+        <text class="sec__hint">{{ attractions.length }} 处</text>
+      </view>
+      <SEmpty v-if="!attractions.length" text="这座城市还没有收录景点" hint="换一座城看看" />
+      <view v-else class="list">
+        <AttractionCard
+          v-for="(a, i) in attractions"
+          :key="a.id"
+          :item="a"
+          :index="i + 1"
+          @open="openAttraction"
+        />
+      </view>
+
+      <!-- 半日路线 -->
+      <view class="sec">
+        <text class="sec__title">城中小路线</text>
+        <text class="sec__hint">{{ routes.length }} 条</text>
+      </view>
+      <SEmpty v-if="!routes.length" text="还没有整理好的路线" hint="先看看景点，自己拼一条" />
+      <view v-else class="list">
+        <RouteCard v-for="r in routes" :key="r.id" :item="r" @open="openRoute" />
+      </view>
+
+      <view class="enter" @tap="goCulture">
+        <text class="enter__text">看 {{ city.name }} 的文化内容</text>
+        <SIcon name="chevron-right" :size="14" />
+      </view>
+      <view class="foot">
+        <text class="foot__text">景点与路线的开放时间会调整，出发前再确认一次</text>
       </view>
     </block>
-
-    <!-- 入口 -->
-    <view class="enter" @tap="goHome">
-      <text class="enter__text">回首页看 {{ cityStore.current.name }} 的文化内容</text>
-      <SIcon name="chevron-right" :size="14" />
-    </view>
 
     <STabBar current="city" />
   </view>
@@ -165,78 +172,39 @@ function goHome() {
   padding-bottom: r(70);
 }
 
-.head {
-  background: $paper;
-}
 .head__inner {
-  padding: r(8) r(18) r(10);
+  display: flex;
+  align-items: center;
 }
-.head__title {
-  font-family: $serif;
-  font-size: r(22);
-  font-weight: 700;
-  letter-spacing: r(1);
-  color: $ink;
+.head__left {
+  flex: 1;
 }
-.head__sub {
-  display: block;
-  margin-top: r(2);
-  font-size: r(11.5);
-  color: $ink-3;
-}
-
-/* 城市切换 */
-.cities {
-  white-space: nowrap;
-  margin-top: r(4);
-}
-.cities__row {
-  display: inline-flex;
-  padding: 0 r(18);
-}
-.pit {
+.switch {
+  display: flex;
+  align-items: center;
   flex: none;
-  white-space: nowrap;
-  margin-right: r(8);
-  padding: r(7) r(16);
-  border-radius: r(999);
+  padding: r(5) r(10);
+  border-radius: $radius-pill;
   background: $paper-2;
   border: 1px solid $line;
 }
-.pit.on {
-  background: $clay;
-  border-color: $clay;
-}
-.pit__text {
-  font-size: r(13);
+.switch__text {
+  margin-right: r(2);
+  font-size: r(11);
   color: $ink-2;
 }
-.pit.on .pit__text {
-  color: #fff;
-  font-weight: 600;
+
+.pad {
+  padding: r(10) $gap-page 0;
+}
+.gap {
+  height: r(10);
 }
 
-.source {
-  display: flex;
-  align-items: center;
-  padding: r(10) r(18) 0;
-}
-.source__text {
-  margin-left: r(4);
-  font-size: r(10.5);
-  color: $ink-3;
-}
-.source__reset {
-  margin-left: auto;
-  font-size: r(10.5);
-  color: $clay;
-}
-
-/* 城市简介 */
 .intro {
-  margin: r(10) r(18) 0;
+  margin: r(6) $gap-page 0;
   padding: r(16);
-  border-radius: r(16);
+  border-radius: $radius-card;
   background: $paper-2;
   border: 1px solid $line;
 }
@@ -276,175 +244,56 @@ function goHome() {
   flex-wrap: wrap;
   margin-top: r(11);
 }
-.tag {
-  margin: r(0) r(6) r(6) 0;
-  padding: r(3) r(9);
-  border-radius: r(6);
-  background: $paper-3;
-  font-size: r(10.5);
-  color: $ink-2;
+.tags .tag {
+  margin: 0 r(6) r(6) 0;
 }
 
-/* 城之胜 */
-.pad {
-  padding: 0 r(18);
+.source {
+  display: flex;
+  align-items: center;
+  padding: r(10) $gap-page 0;
 }
-.spots {
-  margin: 0 r(18);
-  border-radius: r(16);
+.source__text {
+  margin-left: r(4);
+  font-size: r(10.5);
+  color: $ink-3;
+}
+.source__reset {
+  margin-left: auto;
+  font-size: r(10.5);
+  color: $clay;
+}
+
+.list {
+  margin: 0 $gap-page;
+  border-radius: $radius-card;
   overflow: hidden;
   background: $paper-2;
   border: 1px solid $line;
 }
-.spot {
-  display: flex;
-  align-items: flex-start;
-  padding: r(13) r(12);
-  border-bottom: 1px solid $line-2;
-}
-.spot:last-child {
-  border-bottom: none;
-}
-.spot__idx {
-  margin-top: r(3);
-  width: r(22);
-  height: r(22);
-  border-radius: 50%;
-  background: $paper-3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.spot__idx-text {
-  font-family: $serif;
-  font-size: r(11);
-  color: $ink-2;
-}
-.spot__body {
-  flex: 1;
-  margin-left: r(10);
-  display: flex;
-  flex-direction: column;
-}
-.spot__name {
-  font-family: $serif;
-  font-size: r(14.5);
-  font-weight: 600;
-  color: $ink;
-}
-.spot__brief {
-  margin-top: r(3);
-  font-size: r(11);
-  line-height: 1.5;
-  color: $ink-2;
-  @include clamp(2);
-}
-.spot__meta {
-  margin-top: r(4);
-  font-size: r(10);
-  color: $ink-3;
-}
-.spot__illo {
-  width: r(52);
-  height: r(52);
-  border-radius: r(10);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  margin-left: r(10);
-}
-.spot__img {
-  width: r(40);
-  height: r(40);
-}
 
-/* 半日路线 */
-.route {
-  margin: 0 r(18);
-  padding: r(14) r(12) r(4);
-  border-radius: r(16);
-  background: $paper-2;
-  border: 1px solid $line;
-}
-.stop {
-  display: flex;
-}
-.stop__line {
-  width: r(20);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: none;
-}
-.stop__dot {
-  width: r(7);
-  height: r(7);
-  border-radius: 50%;
-  background: $clay;
-  margin-top: r(6);
-}
-.stop__bar {
-  flex: 1;
-  width: 1px;
-  background: $line;
-  margin: r(3) 0;
-}
-.stop__body {
-  flex: 1;
-  padding: 0 0 r(16) r(6);
-}
-.stop__time {
-  font-size: r(10);
-  color: $clay;
-  letter-spacing: r(0.6);
-}
-.stop__name {
-  display: block;
-  margin-top: r(1);
-  font-family: $serif;
-  font-size: r(13.5);
-  font-weight: 600;
-  color: $ink;
-}
-.stop__note {
-  display: block;
-  margin-top: r(2);
-  font-size: r(11);
-  line-height: 1.5;
-  color: $ink-2;
-}
-
-/* 底部入口 */
 .enter {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: r(20) r(18) r(8);
+  margin: r(20) $gap-page 0;
   padding: r(11);
-  border-radius: r(999);
+  border-radius: $radius-pill;
   border: 1px dashed $line;
 }
 .enter__text {
+  margin-right: r(4);
   font-size: r(12);
   color: $ink-2;
-  margin-right: r(4);
 }
 
-.tone-clay {
-  background: $clay-soft;
+.foot {
+  padding: r(12) $gap-page 0;
+  display: flex;
+  justify-content: center;
 }
-.tone-celadon {
-  background: $celadon-soft;
-}
-.tone-ochre {
-  background: $ochre-soft;
-}
-.tone-plum {
-  background: $plum-soft;
-}
-.tone-paper {
-  background: $paper-3;
+.foot__text {
+  font-size: r(10);
+  color: $ink-3;
 }
 </style>

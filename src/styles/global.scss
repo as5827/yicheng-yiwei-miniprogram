@@ -1,0 +1,24 @@
+/**
+ * 全局样式入口。只在 App.vue 里引一次，编译成 app.wxss 对全部页面生效。
+ */
+
+@import './components.scss';
+
+page {
+  background: $paper;
+  color: $ink;
+  font-family: $sans;
+  font-size: r(14);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+image,
+scroll-view,
+input,
+textarea,
+button {
+  box-sizing: border-box;
+}

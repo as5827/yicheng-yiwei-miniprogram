@@ -1,0 +1,137 @@
+/**
+ * 基础组件样式。
+ *
+ * 只放跨业务域复用的东西（对应技术方案 4.1：「被三个以上业务域引用的组件才允许上移」）。
+ * 页面私有的排版不要往这里加，否则这里会变成杂物间。
+ */
+
+/* 页面容器：所有页面最外层都用 .page */
+.page {
+  min-height: 100vh;
+  padding-bottom: r(18);
+}
+
+/* 自绘导航栏的头部容器 */
+.head {
+  background: $paper;
+}
+.head__inner {
+  padding: r(8) $gap-page r(10);
+}
+.head__title {
+  font-family: $serif;
+  font-size: $fs-page;
+  font-weight: 700;
+  letter-spacing: r(1);
+  color: $ink;
+}
+.head__sub {
+  display: block;
+  margin-top: r(2);
+  font-size: $fs-note;
+  color: $ink-3;
+}
+
+/* 章节标题：左侧一道赭红短竖线 */
+.sec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 $gap-page;
+  margin: r(28) 0 $gap-block;
+}
+.sec__title {
+  position: relative;
+  padding-left: r(12);
+  font-family: $serif;
+  font-size: r(16.5);
+  font-weight: 700;
+  letter-spacing: r(0.3);
+  color: $ink;
+}
+.sec__title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: r(5);
+  width: r(3);
+  height: r(14);
+  border-radius: r(2);
+  background: $clay;
+}
+.sec__hint {
+  font-size: r(11);
+  color: $ink-3;
+}
+
+/* 卡片与弱化信息 */
+.card {
+  @include card;
+}
+.meta {
+  font-size: r(11);
+  color: $ink-3;
+}
+
+/* 圆角标签 / 胶囊 */
+.tag {
+  display: inline-block;
+  padding: r(3) r(9);
+  border-radius: r(6);
+  background: $paper-3;
+  font-size: r(10.5);
+  color: $ink-2;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: r(6) r(13);
+  border-radius: $radius-pill;
+  background: $paper-2;
+  border: 1px solid $line;
+}
+
+/* 列表容器：一整块卡片里分行的形态 */
+.list {
+  margin: 0 $gap-page;
+  border-radius: $radius-card;
+  overflow: hidden;
+  background: $paper-2;
+  border: 1px solid $line;
+}
+.list__row {
+  display: flex;
+  align-items: center;
+  padding: r(13) r(12);
+  border-bottom: 1px solid $line-2;
+}
+.list__row:last-child {
+  border-bottom: none;
+}
+
+/* 空态、错误态、骨架屏的统一留白 */
+.state-pad {
+  padding: r(24) $gap-page;
+}
+
+/* 插画底色 */
+.tone-clay {
+  background: $clay-soft;
+}
+.tone-celadon {
+  background: $celadon-soft;
+}
+.tone-ochre {
+  background: $ochre-soft;
+}
+.tone-plum {
+  background: $plum-soft;
+}
+.tone-paper {
+  background: $paper-3;
+}
+
+/* input 占位符颜色（小程序要用 placeholder-class） */
+.ph {
+  color: #b3aa9c;
+}
