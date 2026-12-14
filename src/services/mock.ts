@@ -10,7 +10,7 @@
  *   3. 会话、收藏、浏览记录都按当前身份存本地，换账号读不到上一个人的数据。
  */
 
-import { getAuth, saveAuth } from '../platform/auth'
+import { getAuth, saveAuth, userSerial } from '../platform/auth'
 import { storage } from '../platform/storage'
 import {
   articles,
@@ -350,6 +350,7 @@ export async function getMe(): Promise<Me> {
     nickname: auth.nickname,
     avatar: auth.avatar,
     isGuest: auth.isGuest,
+    serial: userSerial(auth.userId),
     joinedAt: auth.isGuest ? undefined : '2026-11-30'
   }
 }

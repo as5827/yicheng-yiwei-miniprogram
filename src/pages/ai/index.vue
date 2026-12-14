@@ -11,9 +11,8 @@
  * 历史页写入 id 后返回，本页 onShow 读一次并删除，避免重复加载。
  */
 import { computed, nextTick, ref, watch } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import SIcon from '../../components/common/s-icon.vue'
-import STabBar from '../../components/common/s-tabbar.vue'
 import ChatBubble from '../../components/ai/chat-bubble.vue'
 import { chat, getConversation, saveConversation, submitFeedback } from '../../services/ai'
 import type { ChatMessageRecord, FeedbackRating } from '../../services/types'
@@ -46,8 +45,20 @@ const canSend = computed(() => draft.value.trim().length > 0)
 
 const suggestions = ['豫剧二八板是什么？', '汝瓷为什么传世少？', '嵖岈山的石头怎么形成的']
 
+/** 香牌详情页带 cityId 进来，把检索范围切到那块牌对应的城市 */
+let pendingCityId: number | null = null
+
+onLoad((query) => {
+  const cid = Number(query?.cityId)
+  if (cid) pendingCityId = cid
+})
+
 onShow(async () => {
   await cityStore.init()
+  if (pendingCityId !== null) {
+    if (cityStore.list.some((c) => c.id === pendingCityId)) cityStore.selectManually(pendingCityId)
+    pendingCityId = null
+  }
   await loadActiveSession()
 })
 
@@ -157,6 +168,13 @@ function goSelect() {
   uni.navigateTo({ url: '/pages/city/select' })
 }
 
+/** 从香友会或香牌详情进来是二级页，自己画一个返回键 */
+function goBack() {
+  const pages = getCurrentPages()
+  if (pages.length > 1) uni.navigateBack()
+  else uni.reLaunch({ url: '/pages/culture/index' })
+}
+
 watch(
   () => messages.value.length,
   () => scrollToBottom()
@@ -167,6 +185,9 @@ watch(
   <view class="page">
     <view class="head" :style="{ paddingTop: app.system.statusBarHeight + 'px' }">
       <view class="head__inner">
+        <view class="head__btn head__btn--back" @tap="goBack">
+          <SIcon name="back" :size="17" />
+        </view>
         <view class="head__left">
           <text class="head__title">问牌牌</text>
           <text class="head__sub">只答河南的事 · 有出处</text>
@@ -237,8 +258,6 @@ watch(
         <image class="composer__send-icon" src="/static/icons/send--white.png" mode="aspectFit" />
       </view>
     </view>
-
-    <STabBar current="ai" />
   </view>
 </template>
 
@@ -247,7 +266,7 @@ watch(
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding-bottom: r(56);
+  padding-bottom: env(safe-area-inset-bottom);
   background: $paper;
 }
 
@@ -269,6 +288,10 @@ watch(
   justify-content: center;
   flex: none;
   margin-left: r(8);
+}
+.head__btn--back {
+  margin-left: 0;
+  margin-right: r(8);
 }
 
 .scope {

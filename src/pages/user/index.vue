@@ -14,6 +14,7 @@ import { onShow } from '@dcloudio/uni-app'
 import SIcon from '../../components/common/s-icon.vue'
 import STabBar from '../../components/common/s-tabbar.vue'
 import { listConversations } from '../../services/ai'
+import { listPlaques } from '../../services/plaque'
 import { useAppStore } from '../../stores/app'
 import { useUserStore } from '../../stores/user'
 import { toast } from '../../utils/toast'
@@ -22,6 +23,7 @@ const app = useAppStore()
 const userStore = useUserStore()
 
 const sessions = ref(0)
+const plaques = ref(0)
 
 onShow(async () => {
   await userStore.init()
@@ -29,6 +31,11 @@ onShow(async () => {
     sessions.value = (await listConversations()).length
   } catch (e) {
     console.warn('[user] 会话数拉取失败', e)
+  }
+  try {
+    plaques.value = (await listPlaques()).length
+  } catch (e) {
+    console.warn('[user] 香牌数拉取失败', e)
   }
 })
 
@@ -49,7 +56,7 @@ async function toggleAuth() {
 function about() {
   uni.showModal({
     title: '关于一城一味',
-    content: '河南地域文化导览 Demo v0.3.0\n内容仅限河南省，资料经人工审核。',
+    content: '河南地域文化导览 Demo v0.4.0\n内容仅限河南省，资料经人工审核。',
     showCancel: false,
     confirmText: '知道了'
   })
@@ -75,6 +82,7 @@ function about() {
         <text class="profile__sub">
           {{ userStore.isGuest ? '游客模式 · 登录后同步收藏与问答' : '已登录 · 记录会跟随账号' }}
         </text>
+        <text class="profile__serial">编号 {{ userStore.me?.serial ?? '--' }}</text>
       </view>
       <view class="profile__btn" @tap="toggleAuth">
         <text class="profile__btn-text">{{ userStore.isGuest ? '登录' : '退出' }}</text>
@@ -121,6 +129,18 @@ function about() {
     </view>
 
     <view class="rows">
+      <view class="row" @tap="go('/pages-sub/plaque/list')">
+        <view class="row__icon"><SIcon name="spark" :size="17" /></view>
+        <text class="row__label">我的香牌</text>
+        <text class="row__hint">{{ plaques ? `${plaques} 枚` : '未绑定' }}</text>
+        <SIcon name="chevron-right" :size="14" />
+      </view>
+      <view class="row" @tap="go('/pages/community/forum')">
+        <view class="row__icon"><SIcon name="community" :size="17" /></view>
+        <text class="row__label">香友会</text>
+        <text class="row__hint">香友动态</text>
+        <SIcon name="chevron-right" :size="14" />
+      </view>
       <view class="row" @tap="go('/pages-sub/user/settings')">
         <view class="row__icon"><SIcon name="settings" :size="17" /></view>
         <text class="row__label">设置</text>
@@ -129,13 +149,13 @@ function about() {
       <view class="row" @tap="about">
         <view class="row__icon"><SIcon name="info" :size="17" /></view>
         <text class="row__label">关于一城一味</text>
-        <text class="row__hint">v0.3.0</text>
+        <text class="row__hint">v0.4.0</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
     </view>
 
     <view class="foot">
-      <text class="foot__text">一城一味 v0.3.0 · 演示版</text>
+      <text class="foot__text">一城一味 v0.4.0 · 演示版</text>
       <text class="foot__text">内容仅限河南省 · 资料经人工审核</text>
     </view>
 
@@ -200,6 +220,16 @@ function about() {
   margin-top: r(2);
   font-size: r(10.5);
   color: $ink-3;
+}
+.profile__serial {
+  display: inline-block;
+  margin-top: r(5);
+  padding: r(2) r(7);
+  border-radius: r(5);
+  background: $paper-3;
+  font-size: r(10);
+  letter-spacing: r(0.4);
+  color: $ink-2;
 }
 .profile__btn {
   flex: none;

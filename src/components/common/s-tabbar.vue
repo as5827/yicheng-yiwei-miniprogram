@@ -7,12 +7,12 @@
  */
 import SIcon from './s-icon.vue'
 
-defineProps<{ current: 'culture' | 'city' | 'ai' | 'user' }>()
+defineProps<{ current: 'culture' | 'city' | 'community' | 'user' }>()
 
 const tabs = [
   { key: 'culture', label: '文化', icon: 'home', path: '/pages/culture/index' },
   { key: 'city', label: '城市', icon: 'city', path: '/pages/city/index' },
-  { key: 'ai', label: '问牌牌', icon: 'ask', path: '/pages/ai/index' },
+  { key: 'community', label: '社群', icon: 'community', path: '/pages/community/index' },
   { key: 'user', label: '我的', icon: 'me', path: '/pages/user/index' }
 ] as const
 

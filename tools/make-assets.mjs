@@ -24,6 +24,9 @@ const ICONS = {
   city: `<path d="M3.8 20.2V9.4l5.4-3.1v13.9"/><path d="M14.6 20.2V5.2l5.6 3.6v11.4"/><path d="M3.8 20.2h16.4"/><path d="M6.6 12.2h1.2M6.6 15.4h1.2M17 11.6h1.2M17 14.8h1.2" stroke-width="1.4"/>`,
   ask: `<path d="M4.4 7.6A2.6 2.6 0 0 1 7 5h10a2.6 2.6 0 0 1 2.6 2.6v6.2A2.6 2.6 0 0 1 17 16.4h-6.3L5.9 20v-3.7a2.6 2.6 0 0 1-1.5-2.4V7.6z"/><path d="M9 10.4h6M9 13.1h3.6"/>`,
   me: `<circle cx="12" cy="8.6" r="3.4"/><path d="M4.9 19.8a7.3 7.3 0 0 1 14.2 0"/>`,
+  community: `<path d="M6.6 4.4h4.6a2.2 2.2 0 0 1 2.2 2.2v3.5a2.2 2.2 0 0 1-2.2 2.2H9.1l-2.7 2.5v-2.5h.2a2.2 2.2 0 0 1-2.2-2.2V6.6a2.2 2.2 0 0 1 2.2-2.2z"/><path d="M13.2 10.6h4.2a2.2 2.2 0 0 1 2.2 2.2v3.5a2.2 2.2 0 0 1-2.2 2.2h-.2v2.5l-2.7-2.5h-1.3a2.2 2.2 0 0 1-2.2-2.2v-3.5a2.2 2.2 0 0 1 2.2-2.2z"/>`,
+  like: `<path d="M12 19.5c-1.1-.8-7.1-4.9-7.1-9.3a4 4 0 0 1 7.1-2.4 4 4 0 0 1 7.1 2.4c0 4.4-6 8.5-7.1 9.3z"/>`,
+  comment: `<path d="M4.6 7.4a2.6 2.6 0 0 1 2.6-2.6h9.6a2.6 2.6 0 0 1 2.6 2.6v6.3a2.6 2.6 0 0 1-2.6 2.6h-6L6 20v-3.7h-.4a2.6 2.6 0 0 1-.9-2V7.4z"/><circle cx="9.2" cy="10.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="12" cy="10.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10.5" r="0.9" fill="currentColor" stroke="none"/>`,
   pin: `<path d="M12 21s6.6-6.1 6.6-10.6a6.6 6.6 0 1 0-13.2 0C5.4 14.9 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.5"/>`,
   search: `<circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.5 20.5"/>`,
   'chevron-down': `<path d="M6.5 9.8 12 15.2l5.5-5.4"/>`,
@@ -72,7 +75,7 @@ const jobs = []
 for (const [name, inner] of Object.entries(ICONS)) {
   jobs.push({ file: `icon-${name}--ink.html`, html: page(inner, '0 0 24 24', 96, INK2, 1.7), out: `icons/${name}--ink.png` })
 }
-for (const name of ['home', 'city', 'ask', 'me']) {
+for (const name of ['home', 'city', 'ask', 'community', 'like', 'me']) {
   jobs.push({
     file: `icon-${name}--clay.html`,
     html: page(ICONS[name], '0 0 24 24', 96, CLAY, 1.9),
