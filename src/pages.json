@@ -25,6 +25,22 @@
       "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
     },
     {
+      "path": "pages/community/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f7f2e7",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/community/forum",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f7f2e7",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
       "path": "pages/user/index",
       "style": {
         "navigationStyle": "custom",
@@ -42,6 +58,26 @@
           "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
         },
         {
+          "path": "community/post",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "community/compose",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "plaque/list",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "plaque/bind",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "plaque/detail",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
           "path": "city/attraction",
           "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
         },
@@ -51,6 +87,10 @@
         },
         {
           "path": "ai/history",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "ai/team",
           "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
         },
         {

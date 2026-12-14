@@ -95,6 +95,10 @@ function openArticle(id: string) {
 function goSelect() {
   uni.navigateTo({ url: '/pages/city/select' })
 }
+
+function goCommunity() {
+  uni.navigateTo({ url: '/pages/community/forum' })
+}
 </script>
 
 <template>
@@ -139,6 +143,18 @@ function goSelect() {
         <text class="stat__num">{{ overview.routes }}</text>
         <text class="stat__label">条路线</text>
       </view>
+    </view>
+
+    <!-- 香友会：香友发帖、点赞、评论的地方 -->
+    <view class="feat" @tap="goCommunity">
+      <view class="feat__mark">
+        <SIcon name="community" :size="18" />
+      </view>
+      <view class="feat__body">
+        <text class="feat__title">香友会</text>
+        <text class="feat__sub">香友动态 · 发帖聊河南，点赞评论都在这儿</text>
+      </view>
+      <SIcon name="chevron-right" :size="13" />
     </view>
 
     <CategoryTabs v-model="activeCategory" :list="categories" />
@@ -266,6 +282,45 @@ function goSelect() {
   width: 1px;
   height: r(22);
   background: $line;
+}
+
+/* 香友会特色入口 */
+.feat {
+  display: flex;
+  align-items: center;
+  margin: r(12) $gap-page 0;
+  padding: r(11) r(12);
+  border-radius: $radius-card;
+  background: $paper-2;
+  border: 1px solid $line;
+}
+.feat__mark {
+  width: r(32);
+  height: r(32);
+  border-radius: r(9);
+  background: $clay-soft;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.feat__body {
+  flex: 1;
+  min-width: 0;
+  margin: 0 r(8) 0 r(10);
+}
+.feat__title {
+  font-family: $serif;
+  font-size: r(14.5);
+  font-weight: 700;
+  color: $ink;
+}
+.feat__sub {
+  display: block;
+  margin-top: r(2);
+  font-size: r(10.5);
+  color: $ink-3;
+  @include clamp(1);
 }
 
 .pad {

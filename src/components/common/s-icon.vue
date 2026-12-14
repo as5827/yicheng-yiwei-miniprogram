@@ -12,7 +12,7 @@ const props = withDefaults(
     name: string
     /** 设计稿尺寸（px），内部换算成 rpx */
     size?: number
-    /** 选中态，只有 home / city / ask / me 有 */
+    /** 选中态，只有底部导航的 home / city / community / me 有 */
     active?: boolean
   }>(),
   { size: 22, active: false }

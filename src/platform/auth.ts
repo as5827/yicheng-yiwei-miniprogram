@@ -95,3 +95,17 @@ export function logout(): AuthState {
   saveAuth(state)
   return state
 }
+
+/**
+ * 香友编号。
+ *
+ * 正式环境由后端在注册时分配并落库，前端只管展示；
+ * Demo 里用身份 id 派生一个稳定的 6 位编号，同一个身份每次算出来都一样，
+ * 换账号才会变，够看出「一人一号」的效果。
+ */
+export function userSerial(userId: string): string {
+  let h = 7
+  for (let i = 0; i < userId.length; i++) h = (h * 31 + userId.charCodeAt(i)) % 1000000
+  return `YC-${String(h).padStart(6, '0')}`
+}
+

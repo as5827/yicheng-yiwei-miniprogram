@@ -87,7 +87,7 @@ function clearRecords() {
 function about() {
   uni.showModal({
     title: '关于一城一味',
-    content: '河南地域文化导览 Demo v0.3.0\n内容仅限河南省，资料经人工审核。',
+    content: '河南地域文化导览 Demo v0.4.0\n内容仅限河南省，资料经人工审核。',
     showCancel: false,
     confirmText: '知道了'
   })
@@ -143,6 +143,10 @@ function about() {
         <text v-else class="row__value">未设置</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
+      <view class="row">
+        <text class="row__label">香友编号</text>
+        <text class="row__value">{{ userStore.me?.serial ?? '--' }}</text>
+      </view>
       <view class="row" @tap="toggleAuth">
         <text class="row__label">{{ userStore.isGuest ? '登录' : '退出登录' }}</text>
         <text class="row__value">{{ userStore.me?.nickname ?? '游客' }}</text>
@@ -168,7 +172,7 @@ function about() {
     <view class="list">
       <view class="row" @tap="about">
         <text class="row__label">一城一味</text>
-        <text class="row__value">v0.3.0 演示版</text>
+        <text class="row__value">v0.4.0 演示版</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
     </view>
