@@ -4,7 +4,7 @@
       "path": "pages/culture/index",
       "style": {
         "navigationStyle": "custom",
-        "backgroundColor": "#f7f2e7",
+        "backgroundColor": "#f4ead8",
         "enablePullDownRefresh": true
       }
     },
@@ -12,23 +12,23 @@
       "path": "pages/city/index",
       "style": {
         "navigationStyle": "custom",
-        "backgroundColor": "#f7f2e7",
+        "backgroundColor": "#f4ead8",
         "enablePullDownRefresh": true
       }
     },
     {
       "path": "pages/city/select",
-      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+      "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
     },
     {
       "path": "pages/ai/index",
-      "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+      "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
     },
     {
       "path": "pages/community/index",
       "style": {
         "navigationStyle": "custom",
-        "backgroundColor": "#f7f2e7",
+        "backgroundColor": "#f4ead8",
         "enablePullDownRefresh": true
       }
     },
@@ -36,7 +36,7 @@
       "path": "pages/community/forum",
       "style": {
         "navigationStyle": "custom",
-        "backgroundColor": "#f7f2e7",
+        "backgroundColor": "#f4ead8",
         "enablePullDownRefresh": true
       }
     },
@@ -44,7 +44,7 @@
       "path": "pages/user/index",
       "style": {
         "navigationStyle": "custom",
-        "backgroundColor": "#f7f2e7",
+        "backgroundColor": "#f4ead8",
         "enablePullDownRefresh": true
       }
     }
@@ -55,47 +55,47 @@
       "pages": [
         {
           "path": "culture/detail",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "community/post",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "community/compose",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "plaque/list",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "plaque/bind",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "plaque/detail",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "city/attraction",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "city/route",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "ai/history",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "ai/team",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "user/settings",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f4ead8" }
         },
         {
           "path": "user/collections",
@@ -111,7 +111,7 @@
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "一城一味",
-    "navigationBarBackgroundColor": "#f7f2e7",
-    "backgroundColor": "#f7f2e7"
+    "navigationBarBackgroundColor": "#f4ead8",
+    "backgroundColor": "#f4ead8"
   }
 }

@@ -117,6 +117,21 @@ function goCommunity() {
       </view>
     </view>
 
+    <view class="hero">
+      <view class="hero__copy">
+        <text class="hero__eyebrow">ZHONGYUAN · HENAN</text>
+        <text class="hero__title">一城一味</text>
+        <text class="hero__line">沿着黄河，读懂一方烟火</text>
+        <view class="hero__cta" @tap="goCommunity">
+          <text class="hero__cta-text">听听河南人的故事</text>
+          <SIcon name="chevron-right" :size="12" />
+        </view>
+      </view>
+      <image class="hero__art" src="/static/illos/tower.png" mode="aspectFit" />
+      <text class="hero__seal">豫</text>
+      <view class="hero__sun" />
+    </view>
+
     <view v-if="locateHint" class="hint">
       <text class="hint__text">{{ locateHint }}</text>
       <text class="hint__action" @tap="goSelect">去选城</text>
@@ -206,6 +221,28 @@ function goCommunity() {
   padding-bottom: r(70);
 }
 
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: r(164);
+  margin: r(12) $gap-page r(4);
+  padding: r(18) r(16);
+  overflow: hidden;
+  border-radius: r(20);
+  background: linear-gradient(115deg, #85251f 0%, #b83b27 58%, #d2763c 100%);
+  box-shadow: 0 r(8) r(22) rgba(120, 39, 28, 0.22);
+}
+.hero__copy { position: relative; z-index: 2; width: 67%; }
+.hero__eyebrow { display: block; color: #f4c894; font-size: r(8.5); letter-spacing: r(2); }
+.hero__title { display: block; margin-top: r(5); color: #fff2d9; font-family: $serif; font-size: r(30); font-weight: 700; letter-spacing: r(3); }
+.hero__line { display: block; margin-top: r(3); color: rgba(255, 243, 222, .86); font-family: $serif; font-size: r(12); letter-spacing: r(.5); }
+.hero__cta { display: flex; align-items: center; align-self: flex-start; margin-top: r(13); padding: r(6) r(10); border: 1px solid rgba(255, 238, 205, .48); border-radius: $radius-pill; background: rgba(83, 22, 20, .24); }
+.hero__cta-text { margin-right: r(3); color: #fff3df; font-size: r(10); }
+.hero__art { position: absolute; z-index: 1; right: r(1); bottom: r(-7); width: r(127); height: r(151); opacity: .94; }
+.hero__seal { position: absolute; right: r(12); top: r(9); color: rgba(255, 238, 210, .15); font-family: $serif; font-size: r(46); font-weight: 700; }
+.hero__sun { position: absolute; right: r(32); top: r(25); width: r(49); height: r(49); border-radius: 50%; background: rgba(241, 184, 102, .25); }
+
 .head__inner {
   display: flex;
   align-items: center;
@@ -291,8 +328,9 @@ function goCommunity() {
   margin: r(12) $gap-page 0;
   padding: r(11) r(12);
   border-radius: $radius-card;
-  background: $paper-2;
-  border: 1px solid $line;
+  background: linear-gradient(105deg, #fff9eb, #f5e2c5);
+  border: 1px solid #e8cfaa;
+  box-shadow: $shadow-card;
 }
 .feat__mark {
   width: r(32);

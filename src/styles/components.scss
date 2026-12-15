@@ -13,23 +13,26 @@
 
 /* 自绘导航栏的头部容器 */
 .head {
-  background: $paper;
+  background: linear-gradient(135deg, #7d241e 0%, #a83224 58%, #c05230 100%);
+  position: relative;
+  overflow: hidden;
 }
 .head__inner {
-  padding: r(8) $gap-page r(10);
+  padding: r(13) $gap-page r(15);
 }
 .head__title {
   font-family: $serif;
-  font-size: $fs-page;
+  font-size: r(23);
   font-weight: 700;
-  letter-spacing: r(1);
-  color: $ink;
+  letter-spacing: r(1.5);
+  color: #fff4df;
 }
 .head__sub {
   display: block;
-  margin-top: r(2);
-  font-size: $fs-note;
-  color: $ink-3;
+  margin-top: r(4);
+  font-size: $fs-body;
+  color: rgba(255, 242, 218, 0.78);
+  letter-spacing: r(0.5);
 }
 
 /* 章节标题：左侧一道赭红短竖线 */
@@ -38,7 +41,7 @@
   align-items: baseline;
   justify-content: space-between;
   padding: 0 $gap-page;
-  margin: r(28) 0 $gap-block;
+  margin: r(24) 0 $gap-block;
 }
 .sec__title {
   position: relative;
@@ -57,7 +60,7 @@
   width: r(3);
   height: r(14);
   border-radius: r(2);
-  background: $clay;
+  background: linear-gradient(180deg, #d17c36, $clay);
 }
 .sec__hint {
   font-size: r(11);
