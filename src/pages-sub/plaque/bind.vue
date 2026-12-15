@@ -10,7 +10,7 @@
  * UID 校验放服务端，前端只负责把原文带上；查不到时错误文案由接口给。
  */
 import { computed, ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
 import { bindPlaque, listCatalog } from '../../services/plaque'
@@ -29,9 +29,14 @@ const pickedCityId = ref<number | null>(null)
 
 const demoRows = computed(() => catalog.value.filter((p) => p.cityId === pickedCityId.value))
 
+onLoad((q) => {
+  if (q?.uid) uid.value = String(q.uid)
+  if (Number(q?.cityId)) pickedCityId.value = Number(q?.cityId)
+})
 onShow(async () => {
   await cityStore.init()
-  if (pickedCityId.value === null) pickedCityId.value = cityStore.current.id
+  if (!cityStore.list.some((c) => c.id === pickedCityId.value))
+    pickedCityId.value = cityStore.current.id
   if (!catalog.value.length) {
     try {
       catalog.value = await listCatalog()
@@ -47,6 +52,7 @@ function onInput(e: Event) {
 }
 
 async function submit() {
+  if (submitting.value) return
   const value = uid.value.trim()
   if (!value) {
     error.value = '先填入牌背上的 UID'
@@ -129,7 +135,9 @@ function pickCity(id: number) {
 
       <view class="notes">
         <text class="notes__item">· 一枚牌对应一座城，一个账号可以绑多枚，也能随时解绑。</text>
-        <text class="notes__item">· 扫码和 NFC 读到的都是这串 UID，手输结果一样。</text>
+        <text class="notes__item"
+          >· 当前演示支持编号绑定，小程序端还可扫码。NFC 触碰暂未接入。</text
+        >
         <text class="notes__item">· UID 无效不会卡住你，站内内容照常浏览。</text>
       </view>
     </view>
@@ -142,7 +150,7 @@ function pickCity(id: number) {
 
     <view class="demo">
       <text class="demo__title">选一座城，先体验绑定后的效果</text>
-      <text class="demo__sub">演示入口：直接绑定该城的一枚香牌，权益与实物一致。</text>
+      <text class="demo__sub">选择下方任一款，在本机体验绑定。</text>
 
       <view class="cities">
         <text
@@ -162,7 +170,8 @@ function pickCity(id: number) {
 
       <view v-for="p in demoRows" :key="p.uid" class="row">
         <view class="row__face" :class="`tone-${p.tone}`">
-          <image class="row__illo" :src="`/static/illos/${p.illo}.png`" mode="aspectFit" />
+          <image v-if="p.cover" class="row__photo" :src="p.cover" mode="aspectFill" />
+          <image v-else class="row__illo" :src="`/static/illos/${p.illo}.png`" mode="aspectFit" />
         </view>
         <view class="row__body">
           <text class="row__name">{{ p.name }}</text>
@@ -342,6 +351,11 @@ function pickCity(id: number) {
   align-items: center;
   justify-content: center;
   flex: none;
+}
+.row__photo {
+  width: 100%;
+  height: 100%;
+  border-radius: r(8);
 }
 .row__illo {
   width: r(24);

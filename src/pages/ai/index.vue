@@ -23,7 +23,7 @@ import { handleError } from '../../utils/error'
 import { toast } from '../../utils/toast'
 
 const WELCOME =
-  '我是牌牌，河南文化导览助手。只回答与河南有关的问题，资料不足时我会直接说不知道，不编造。'
+  '我是牌牌。想知道梁祝香牌上为什么有一对蝶翼，还是想听听河南的戏？我会从现有资料里找答案，并附上出处。'
 
 const SESSION_KEY = 'ai:active-session'
 
@@ -43,7 +43,14 @@ const nextKey = () => `m_${Date.now()}_${++seq}`
 
 const canSend = computed(() => draft.value.trim().length > 0)
 
-const suggestions = ['豫剧二八板是什么？', '汝瓷为什么传世少？', '嵖岈山的石头怎么形成的']
+const suggestions = [
+  '梁祝香牌为什么用蝴蝶兰？',
+  '香牌怎么做？',
+  '如何养护香牌？',
+  '豫剧二八板是什么？',
+  '汝瓷为什么传世少？',
+  '嵖岈山的石头怎么形成的'
+]
 
 /** 香牌详情页带 cityId 进来，把检索范围切到那块牌对应的城市 */
 let pendingCityId: number | null = null
@@ -157,7 +164,9 @@ function sendSuggestion(text: string) {
 
 function resetChat() {
   conversationId.value = undefined
-  messages.value = [{ key: nextKey(), role: 'ai', text: '新会话开始。检索范围会跟随你当前浏览的城市。' }]
+  messages.value = [
+    { key: nextKey(), role: 'ai', text: '新会话开始。检索范围会跟随你当前浏览的城市。' }
+  ]
 }
 
 function goHistory() {
@@ -210,12 +219,13 @@ watch(
 
     <scroll-view class="thread" scroll-y :scroll-top="scrollTop" :scroll-with-animation="true">
       <view class="thread__inner">
-        <ChatBubble
-          v-for="m in messages"
-          :key="m.key"
-          :message="m"
-          @feedback="rate"
-        />
+        <view v-if="messages.length === 1" class="welcome"
+          ><image class="wing" src="/static/scent/butterfly.jpg" mode="aspectFill" /><text
+            class="ask-title"
+            >一牌一故事</text
+          ></view
+        >
+        <ChatBubble v-for="m in messages" :key="m.key" :message="m" @feedback="rate" />
 
         <view v-if="sending" class="msg ai">
           <view class="avatar">
@@ -294,14 +304,32 @@ watch(
   margin-right: r(8);
 }
 
+.welcome {
+  text-align: center;
+  margin: r(20) 0;
+}
+.wing {
+  width: r(113);
+  height: r(105);
+  border-radius: 50%;
+  mix-blend-mode: multiply;
+}
+.ask-title {
+  display: block;
+  font-family: $brush;
+  font-weight: bold;
+  font-size: r(23);
+  color: $clay;
+}
 .scope {
   flex: none;
   display: flex;
   align-items: center;
-  margin: 0 $gap-page r(8);
+  margin: r(12) $gap-page r(8);
   padding: r(7) r(10);
   border-radius: r(9);
-  background: $celadon-soft;
+  background: #e0ead7;
+  border: 1px solid #c6d3b8;
 }
 .scope__text {
   flex: 1;
@@ -402,7 +430,7 @@ watch(
   display: flex;
   align-items: center;
   padding: r(8) r(16) r(10);
-  background: $paper;
+  background: $paper-2;
   border-top: 1px solid $line-2;
 }
 .composer__field {

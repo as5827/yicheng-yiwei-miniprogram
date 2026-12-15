@@ -10,14 +10,19 @@ import SIcon from './s-icon.vue'
 defineProps<{ current: 'culture' | 'city' | 'community' | 'user' }>()
 
 const tabs = [
-  { key: 'culture', label: '文化', icon: 'home', path: '/pages/culture/index' },
+  { key: 'culture', label: '发现', icon: 'home', path: '/pages/culture/index' },
   { key: 'city', label: '城市', icon: 'city', path: '/pages/city/index' },
-  { key: 'community', label: '社群', icon: 'community', path: '/pages/community/index' },
+  { key: 'ask', label: '问牌牌', icon: 'ask', path: '/pages/ai/index' },
+  { key: 'community', label: '香友', icon: 'community', path: '/pages/community/index' },
   { key: 'user', label: '我的', icon: 'me', path: '/pages/user/index' }
 ] as const
 
 function navigate(key: string, path: string, current: string) {
   if (key === current) return
+  if (key === 'ask') {
+    uni.navigateTo({ url: path })
+    return
+  }
   // reLaunch 会清掉页面栈，来回切不叠页
   uni.reLaunch({ url: path })
 }
@@ -29,11 +34,12 @@ function navigate(key: string, path: string, current: string) {
       v-for="t in tabs"
       :key="t.key"
       class="tab"
-      :class="{ on: current === t.key }"
+      :class="{ on: current === t.key, ask: t.key === 'ask' }"
       @tap="navigate(t.key, t.path, current)"
     >
-      <view class="tab__dot" />
-      <SIcon :name="t.icon" :size="23" :active="current === t.key" />
+      <view v-if="t.key !== 'ask'" class="tab__dot" />
+      <view class="orb" v-if="t.key === 'ask'"><text>问</text></view>
+      <SIcon v-else :name="t.icon" :size="23" :active="current === t.key" />
       <text class="tab__label">{{ t.label }}</text>
     </view>
   </view>
@@ -49,6 +55,7 @@ function navigate(key: string, path: string, current: string) {
   display: flex;
   background: $paper-2;
   border-top: 1px solid $line;
+  box-shadow: 0 r(-4) r(18) rgba(91, 43, 23, 0.08);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tab {
@@ -72,12 +79,31 @@ function navigate(key: string, path: string, current: string) {
 }
 .tab__label {
   margin-top: r(3);
-  font-size: r(10.5);
+  font-size: r(11.5);
   color: $ink-3;
   letter-spacing: r(0.4);
 }
 .tab.on .tab__label {
   color: $clay;
   font-weight: 600;
+}
+.orb {
+  margin-top: r(-17);
+  width: r(45);
+  height: r(45);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffefce;
+  font-family: $brush;
+  font-weight: bold;
+  font-size: r(25);
+  background: $clay;
+  box-shadow: 0 0 0 r(4) $paper-2;
+}
+.ask .tab__label {
+  color: $clay;
+  font-weight: bold;
 }
 </style>

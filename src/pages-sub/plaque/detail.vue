@@ -7,7 +7,9 @@
  * 解绑只摘凭证，不影响已看过的内容。
  */
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import StoryAudio from '../../components/plaque/story-audio.vue'
+import { storage } from '../../platform/storage'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
 import SSkeleton from '../../components/common/s-skeleton.vue'
@@ -27,6 +29,18 @@ const loading = ref(true)
 const error = ref('')
 const uid = ref('')
 
+const fittings = [
+  ['流苏', '包挂或车挂，丝线垂下，随步子轻轻摇动。'],
+  ['金属扣', '扣上钥匙圈，出门时随手带走。'],
+  ['挂绳', '挂在衣柜里，和衣物留一点距离。'],
+  ['别针', '别在外套或布包上，当一枚小徽章。'],
+  ['木支架', '把香牌立在书桌上，避开直射阳光。']
+]
+const choice = ref(0)
+function choose(index: number) {
+  choice.value = index
+  storage.set('fitting:' + uid.value, index)
+}
 const canShare = computed(() => app.share.appMessage || app.share.copyLink)
 
 async function load() {
@@ -51,7 +65,11 @@ onLoad((query) => {
     loading.value = false
     return
   }
-  load()
+  const saved = storage.get<number>('fitting:' + uid.value, 0)
+  choice.value = fittings[saved] ? saved : 0
+})
+onShow(() => {
+  if (uid.value) void load()
 })
 
 function ask() {
@@ -60,7 +78,14 @@ function ask() {
 }
 
 function goBind() {
-  uni.navigateTo({ url: '/pages-sub/plaque/bind' })
+  if (!plaque.value) return
+  uni.navigateTo({
+    url:
+      '/pages-sub/plaque/bind?cityId=' +
+      plaque.value.cityId +
+      '&uid=' +
+      encodeURIComponent(plaque.value.uid)
+  })
 }
 
 function confirmUnbind() {
@@ -76,7 +101,8 @@ function confirmUnbind() {
       try {
         await unbindPlaque(p.uid)
         toast('已解绑')
-        uni.navigateBack()
+        if (getCurrentPages().length > 1) uni.navigateBack()
+        else uni.reLaunch({ url: '/pages/culture/index' })
       } catch (e) {
         toast(errorText(e, '解绑失败'))
       }
@@ -86,13 +112,15 @@ function confirmUnbind() {
 
 function share() {
   if (!plaque.value) return
-  copyShareText(`我在一城一味绑了香牌《${plaque.value.name}》，一牌解锁${plaque.value.cityName}的讲解与问答。`)
+  copyShareText(
+    `在一城一味发现了香牌《${plaque.value.name}》，一牌解锁${plaque.value.cityName}的讲解与问答。`
+  )
 }
 </script>
 
 <template>
   <view class="page">
-    <PageHeader title="" sub="" back>
+    <PageHeader title="香牌小记" back>
       <template #right>
         <view v-if="canShare" class="hdr__share" @tap="share">
           <SIcon name="share" :size="16" />
@@ -110,18 +138,45 @@ function share() {
 
     <block v-else-if="plaque">
       <!-- 牌面 -->
+      <view v-if="plaque.cover" class="showcase">
+        <image class="full" :src="plaque.cover" mode="aspectFill" />
+        <view v-if="plaque.narration" class="sound"><StoryAudio :src="plaque.narration" /></view>
+      </view>
       <view class="hero" :class="`tone-${plaque.tone}`">
-        <image class="hero__illo" :src="`/static/illos/${plaque.illo}.png`" mode="aspectFit" />
+        <image
+          v-if="!plaque.cover"
+          class="hero__illo"
+          :src="`/static/illos/${plaque.illo}.png`"
+          mode="aspectFit"
+        />
         <view class="hero__plate">
           <text class="hero__name">{{ plaque.name }}</text>
           <text class="hero__uid">{{ plaque.uid }}</text>
         </view>
         <view class="hero__tags">
           <text class="hero__tag">{{ plaque.cityName }}</text>
-          <text class="hero__tag" :class="{ 'hero__tag--on': bound }">{{ bound ? '已绑定' : '未绑定' }}</text>
+          <text class="hero__tag" :class="{ 'hero__tag--on': bound }">{{
+            bound ? '已绑定' : '未绑定'
+          }}</text>
         </view>
       </view>
 
+      <text class="story" v-if="plaque.story">{{ plaque.story }}</text>
+      <view class="fittings">
+        <text class="fit-title">给它挑个配件</text>
+        <view class="choices">
+          <text
+            v-for="(fit, i) in fittings"
+            :key="fit[0]"
+            class="choice"
+            :class="{ selected: i === choice }"
+            @tap="choose(i)"
+            >{{ fit[0] }}</text
+          >
+        </view>
+        <text class="usage">{{ fittings[choice][1] }}</text>
+        <text class="local">搭配偏好保存在本机</text>
+      </view>
       <!-- 香牌信息 -->
       <view class="facts">
         <view class="fact">
@@ -156,13 +211,13 @@ function share() {
 
       <view class="note">
         <text class="note__text">
-          香牌遗失或损坏，凭 UID {{ plaque.uid }} 与批次 {{ plaque.batch }} 在香友群里找管理员处理。
+          香牌遗失或损坏，凭 UID {{ plaque.uid }} 与批次
+          {{ plaque.batch }} 在香友群里找管理员处理。
         </text>
       </view>
 
       <view class="actions">
         <view class="action action--primary" @tap="ask">
-          <SIcon name="ask" :size="15" />
           <text class="action__text">问{{ plaque.cityName }}的事</text>
         </view>
         <view v-if="bound" class="action" @tap="confirmUnbind">
@@ -199,57 +254,100 @@ function share() {
   height: r(10);
 }
 
+.showcase {
+  position: relative;
+  overflow: hidden;
+  height: r(242);
+}
+.full {
+  width: 102%;
+  height: 100%;
+  margin-left: -1%;
+}
+.sound {
+  position: absolute;
+  right: r(17);
+  bottom: r(15);
+  text-shadow: 0 1px 3px #36121c;
+}
 .hero {
-  margin: r(2) $gap-page 0;
-  padding: r(18) r(14) r(13);
-  border-radius: $radius-card;
   display: flex;
-  flex-direction: column;
   align-items: center;
+  margin: r(14) $gap-page;
+  padding: r(12);
+  border-radius: r(9);
+}
+.showcase + .hero {
+  background: transparent;
+  padding: 0;
 }
 .hero__illo {
-  width: r(56);
-  height: r(56);
+  width: r(65);
+  height: r(65);
+  margin-right: r(14);
 }
 .hero__plate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: r(9);
+  flex: 1;
 }
 .hero__name {
-  font-family: $serif;
-  font-size: r(21);
-  font-weight: 700;
-  letter-spacing: r(2);
-  color: $ink;
+  font-family: $brush;
+  font-size: r(27);
+  font-weight: bold;
 }
-.hero__uid {
-  margin-top: r(5);
-  padding: r(2) r(9);
-  border-radius: r(6);
-  background: rgba(255, 255, 255, 0.55);
-  font-size: r(10.5);
-  letter-spacing: r(1);
+.hero__uid,
+.local {
+  display: block;
+  font-size: r(11);
   color: $ink-2;
-}
-.hero__tags {
-  display: flex;
-  margin-top: r(10);
 }
 .hero__tag {
-  margin: 0 r(4);
-  padding: r(3) r(9);
-  border-radius: $radius-pill;
-  background: rgba(255, 255, 255, 0.6);
-  font-size: r(10);
+  font-size: r(12);
+  color: $ink;
+  padding: r(4) r(7);
+  background: rgba(255, 255, 255, 0.7);
+  margin-left: r(5);
+  border-radius: r(4);
+}
+.hero__tag--on,
+.choice.selected {
+  background: $clay;
+  color: white;
+}
+.story {
+  display: block;
+  margin: 0 $gap-page;
+  font-size: r(14);
+  line-height: 1.9;
   color: $ink-2;
 }
-.hero__tag--on {
-  background: $clay;
-  color: $ink-inverse;
+.fittings {
+  margin: r(15) $gap-page;
+  padding: r(13);
+  border-radius: r(10);
+  background: #f7e9dd;
 }
-
+.fit-title {
+  font-family: $serif;
+  font-size: r(17);
+  font-weight: bold;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: r(5);
+  margin: r(9) 0;
+}
+.choice {
+  padding: r(8);
+  background: $paper-2;
+  border-radius: r(6);
+  font-size: r(12.5);
+}
+.usage {
+  font-size: r(13);
+  display: block;
+  margin-bottom: r(6);
+}
 .facts {
   margin: r(12) $gap-page 0;
   padding: r(4) r(13);
@@ -274,7 +372,7 @@ function share() {
 }
 .fact__value {
   flex: 1;
-  font-size: r(11.5);
+  font-size: r(13);
   line-height: 1.65;
   color: $ink-2;
 }

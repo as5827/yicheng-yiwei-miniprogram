@@ -230,10 +230,36 @@ function readSessions(): ChatSession[] {
   return seedSessions
 }
 
+const scentStories = [
+  {
+    title: '梁祝化蝶',
+    cityId: null,
+    keywords: ['梁祝', '化蝶', '蝴蝶兰'],
+    source: '一城一味 · 梁祝香牌设计手记',
+    content:
+      '驻马店款取材于梁祝传说。牌面是舒展的蝶翼，香方选了蝴蝶兰，粉白流苏和串珠上的小蝶与它呼应。'
+  },
+  {
+    title: '耿氏制香',
+    cityId: null,
+    keywords: ['制香', '压模', '香粉', '香牌怎么做'],
+    source: '一城一味 · 制香手记',
+    content: '先把处理好的香材研成细粉，和植物粘粉一起加水揉成香泥，再按入模具，脱模后自然晾干。'
+  },
+  {
+    title: '香牌养护',
+    cityId: null,
+    keywords: ['养护', '香牌怎么保存', '香牌能洗'],
+    source: '一城一味 · 香牌养护说明',
+    content:
+      '香牌要避潮、避开热源和阳光直晒，不要水洗。点开「我的香牌」，还能查看每一款的养护说明。'
+  }
+]
+
 /** 检索：先按城市范围过滤，再按关键词打分，取前两条 */
 function retrieve(question: string, cityId: number | null) {
   const q = question.toLowerCase()
-  return knowledge
+  return [...knowledge, ...scentStories]
     .filter((k) => k.cityId === null || k.cityId === cityId)
     .map((k) => {
       let score = 0
