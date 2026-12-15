@@ -172,14 +172,16 @@ function about() {
   margin: r(6) $gap-page 0;
   padding: r(14);
   border-radius: $radius-card;
-  background: $paper-2;
-  border: 1px solid $line;
+  background: linear-gradient(125deg, #77241f 0%, #a93327 62%, #ca7039 100%);
+  border: 1px solid rgba(255, 219, 162, .55);
+  box-shadow: 0 r(8) r(20) rgba(106, 40, 27, .2);
 }
 .seal {
   width: r(44);
   height: r(44);
   border-radius: r(10);
-  background: $clay;
+  background: linear-gradient(145deg, #e6b45d, #c78538);
+  border: 1px solid rgba(255, 238, 197, .72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -189,7 +191,7 @@ function about() {
   font-family: $serif;
   font-size: r(24);
   font-weight: 700;
-  color: $ink-inverse;
+  color: #fff8e9;
 }
 .profile__avatar {
   width: r(44);
@@ -207,23 +209,23 @@ function about() {
   font-family: $serif;
   font-size: r(16);
   font-weight: 700;
-  color: $ink;
+  color: #fff2d8;
 }
 .profile__sub {
   display: block;
   margin-top: r(2);
   font-size: r(10.5);
-  color: $ink-3;
+  color: rgba(255, 240, 214, .78);
 }
 .profile__serial {
   display: inline-block;
   margin-top: r(5);
   padding: r(2) r(7);
   border-radius: r(5);
-  background: $paper-3;
+  background: rgba(255, 236, 201, .15);
   font-size: r(10);
   letter-spacing: r(0.4);
-  color: $ink-2;
+  color: #f5dcaf;
 }
 .profile__btn {
   flex: none;
@@ -242,8 +244,9 @@ function about() {
   margin: r(12) $gap-page 0;
   padding: r(13) 0;
   border-radius: r(14);
-  background: $paper-2;
-  border: 1px solid $line;
+  background: linear-gradient(110deg, #fff7e7, #f2dfbd);
+  border: 1px solid #e4c696;
+  box-shadow: $shadow-card;
 }
 .stat {
   position: relative;
