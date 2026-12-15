@@ -47,8 +47,9 @@ function navigate(key: string, path: string, current: string) {
   bottom: 0;
   z-index: 50;
   display: flex;
-  background: $paper-2;
+  background: #fff9ed;
   border-top: 1px solid $line;
+  box-shadow: 0 r(-4) r(18) rgba(91, 43, 23, 0.08);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tab {

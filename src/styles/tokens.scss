@@ -13,31 +13,31 @@
 }
 
 /* 一、背景色 */
-$paper: #f7f2e7; // 页面底色
-$paper-2: #fffdf8; // 卡片
-$paper-3: #efe7d7; // 次级底
-$paper-4: #fbf7ee; // 弱提示底
+$paper: #f4ead8; // 页面底色
+$paper-2: #fff9ed; // 卡片
+$paper-3: #ead9bd; // 次级底
+$paper-4: #fbf2e2; // 弱提示底
 
 /* 二、主色与辅助色：取自仰韶彩陶的赭红、汝窑的天青 */
-$clay: #a8402e;
-$clay-soft: #f4e3dd;
-$celadon: #6e918c;
-$celadon-soft: #e2ece9;
-$ochre: #b9873c;
-$ochre-soft: #f6ecd9;
-$plum: #6b4763;
-$plum-soft: #eee5ec;
+$clay: #bb3826;
+$clay-soft: #f5d9cc;
+$celadon: #477a70;
+$celadon-soft: #d8e9dd;
+$ochre: #c18027;
+$ochre-soft: #f6e3b9;
+$plum: #75445c;
+$plum-soft: #f0dce3;
 $white: #ffffff;
 
 /* 三、文字层次 */
-$ink: #241f1a; // 正文
-$ink-2: #57504a; // 次要文字
-$ink-3: #8b8378; // 弱化文字
+$ink: #302018; // 正文
+$ink-2: #685044; // 次要文字
+$ink-3: #99816d; // 弱化文字
 $ink-inverse: #fffdf8;
 
 /* 四、边框与分隔 */
-$line: #e6dcc8;
-$line-2: #efe7d6;
+$line: #e6cfaa;
+$line-2: #efdfc5;
 
 /* 五、字号与行高 */
 $fs-caption: r(10);
@@ -57,7 +57,7 @@ $radius-sm: r(8);
 $radius-card: r(16);
 $radius-lg: r(18);
 $radius-pill: r(999);
-$shadow-card: 0 r(2) r(10) rgba(36, 31, 26, 0.04);
+$shadow-card: 0 r(5) r(18) rgba(107, 58, 30, 0.09);
 
 /* 字体：标题走衬线，正文走系统黑体。真机衬线可用性见 README「字体」一节 */
 $serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;

@@ -205,8 +205,9 @@ function goCulture() {
   margin: r(6) $gap-page 0;
   padding: r(16);
   border-radius: $radius-card;
-  background: $paper-2;
-  border: 1px solid $line;
+  background: linear-gradient(145deg, #fff8e9 0%, #f3dfbf 100%);
+  border: 1px solid #e2c89f;
+  box-shadow: $shadow-card;
 }
 .intro__head {
   display: flex;
@@ -223,7 +224,8 @@ function goCulture() {
 .intro__illo {
   width: r(56);
   height: r(56);
-  opacity: 0.9;
+  opacity: 1;
+  filter: drop-shadow(0 r(3) r(4) rgba(99, 51, 26, .15));
 }
 .intro__sub {
   display: block;
@@ -279,12 +281,13 @@ function goCulture() {
   margin: r(20) $gap-page 0;
   padding: r(11);
   border-radius: $radius-pill;
-  border: 1px dashed $line;
+  border: 1px solid rgba(187, 56, 38, .28);
+  background: linear-gradient(100deg, $clay, #d16b36);
 }
 .enter__text {
   margin-right: r(4);
   font-size: r(12);
-  color: $ink-2;
+  color: #fff5df;
 }
 
 .foot {
