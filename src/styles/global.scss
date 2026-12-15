@@ -5,7 +5,7 @@
 @import './components.scss';
 
 page {
-  background: $paper;
+  background: linear-gradient(180deg, #f1e4cc 0%, $paper 28%, #f6ecd9 100%);
   color: $ink;
   font-family: $sans;
   font-size: r(14);

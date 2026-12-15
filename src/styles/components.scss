@@ -16,6 +16,19 @@
   background: linear-gradient(135deg, #7d241e 0%, #a83224 58%, #c05230 100%);
   position: relative;
   overflow: hidden;
+  box-shadow: 0 r(5) r(16) rgba(104, 34, 27, .16);
+}
+.head::after {
+  content: '';
+  position: absolute;
+  top: r(-46);
+  right: r(42);
+  width: r(132);
+  height: r(132);
+  border: 1px solid rgba(255, 230, 192, .2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 r(9) rgba(255, 230, 192, .055), 0 0 0 r(22) rgba(255, 230, 192, .035);
+  pointer-events: none;
 }
 .head__inner {
   padding: r(13) $gap-page r(15);

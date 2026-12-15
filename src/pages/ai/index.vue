@@ -301,7 +301,8 @@ watch(
   margin: 0 $gap-page r(8);
   padding: r(7) r(10);
   border-radius: r(9);
-  background: $celadon-soft;
+  background: linear-gradient(100deg, #d5e5d7, #f1e5c5);
+  border: 1px solid #c6d3b8;
 }
 .scope__text {
   flex: 1;
@@ -402,7 +403,7 @@ watch(
   display: flex;
   align-items: center;
   padding: r(8) r(16) r(10);
-  background: $paper;
+  background: linear-gradient(0deg, #f8ead3, #fff7e9);
   border-top: 1px solid $line-2;
 }
 .composer__field {

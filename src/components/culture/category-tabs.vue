@@ -49,12 +49,14 @@ const emit = defineEmits<{ (e: 'update:modelValue', v: string): void }>()
   margin-right: r(8);
   padding: r(6) r(14);
   border-radius: $radius-pill;
-  background: $paper-2;
-  border: 1px solid $line;
+  background: linear-gradient(180deg, #fffaf0, #f6e8ce);
+  border: 1px solid #e5cea5;
+  box-shadow: 0 r(2) r(6) rgba(104, 62, 33, .06);
 }
 .cat.on {
-  background: $clay;
-  border-color: $clay;
+  background: linear-gradient(110deg, #b93024, #dd6c32);
+  border-color: #b93024;
+  box-shadow: 0 r(4) r(10) rgba(176, 50, 34, .22);
 }
 .cat__text {
   font-size: r(12);
