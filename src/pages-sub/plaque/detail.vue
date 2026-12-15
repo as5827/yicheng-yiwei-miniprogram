@@ -156,7 +156,7 @@ function share() {
 
       <view class="note">
         <text class="note__text">
-          香牌遗失或损坏，凭 UID {{ plaque.uid }} 与批次 {{ plaque.batch }} 在香友会群里找管理员处理。
+          香牌遗失或损坏，凭 UID {{ plaque.uid }} 与批次 {{ plaque.batch }} 在香友群里找管理员处理。
         </text>
       </view>
 

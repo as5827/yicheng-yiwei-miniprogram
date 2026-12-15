@@ -8,6 +8,8 @@
 import { reactive, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getAuth, initAuth, login as platformLogin, logout as platformLogout, type AuthState } from '../platform/auth'
+import { USE_MOCK } from '../services/config'
+import { ensureDemoSession } from '../services/mock-session'
 import { shareCapability, type ShareCapability } from '../platform/share'
 
 export type PlatformName = 'weixin' | 'alipay' | 'h5' | 'other'
@@ -48,6 +50,8 @@ export const useAppStore = defineStore('app', () => {
     platform.value = 'h5'
     // #endif
 
+    // Demo 里先把身份对齐到本机当前演示账号，再恢复登录态
+    if (USE_MOCK) ensureDemoSession()
     auth.value = initAuth()
   }
 

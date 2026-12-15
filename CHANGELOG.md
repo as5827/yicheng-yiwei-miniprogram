@@ -1,5 +1,43 @@
 # 变更记录
 
+## 0.5.0 — 未发布
+
+按已定产品决策收窄社交边界：不做站内陌生人社交，用户关系只保留互相通过申请的好友与群聊。本阶段只做文字消息。
+
+### 删除
+
+- 香友会帖子广场 `pages/community/forum`、发帖页 `pages-sub/community/compose`、帖子详情 `pages-sub/community/post`
+- 数据层 `services/community.ts`、`mock-community.ts`、`demo-community.ts`（帖子 / 评论 / 点赞 / 收藏）
+- 类型 `Post`、`PostWithState`、`PostInput`、`PostComment`、`InteractionKind`、`InteractionRecord`
+- `pages.json` 中上述三条路由
+- 我的页「香友会」入口与首页「香友会」特色卡片（含失去引用的 `.feat*` 样式），好友与群聊统一从底部「社群」tab 进入
+
+### 新增
+
+- 演示身份：`services/demo-users.ts`、`mock-session.ts`。本机存六个账号（主账号白龙吟 + 五位香友），设置页可切换身份，切换即换视角；好友、申请、会话、已读位置都按身份分区
+- 好友体系：按香友编号精确查找 `pages-sub/friend/search`，申请与审批 `pages-sub/friend/requests`（好友列表、收到的、我发出的三个 tab）；数据层 `services/friend.ts`、`mock-friend.ts`、`demo-friends.ts`
+- 会话与消息数据层：单聊群聊共用 `rooms`，单聊 roomId 由双方 userId 排序生成，消息按 `seq` 排序分页，未读数用 `lastSeq - lastReadSeq` 现算；数据层 `services/chat.ts`、`mock-chat.ts`、`demo-chat.ts`
+- 会话页 `pages-sub/chat/room`：文字消息、上滑加载更早 30 条、`sending` / `failed` 发送态与长按重发、进入即标已读
+- 群聊：建群 `pages-sub/chat/group-create`（好友多选，至少 2 人）、成员与邀请 `pages-sub/chat/members`、退群
+- 社群页改为好友与群聊会话列表：未读角标、长按标为已读、右下角「发起群聊 / 加香友」
+
+### 变更
+
+- 社群页副标题「消息与答疑」改为「香友与答疑」
+- 问答记录不再出现在社群页，统一走「问牌牌」入口与既有 `pages-sub/ai/history`
+- 收藏与浏览记录只保留文章维度，不再有帖子收藏与点赞
+- 演示数据存储前缀统一为 `demo:v2:`，播种标记带版本；旧三账号种子自动失效，扩到六账号后会强制重播
+- 种子好友扩到 5 人（与主账号互为好友），会话种子为两条单聊 + 四人群「香牌纹样考」+ 三人群「安阳香事」，覆盖有角标与无角标两种状态
+- 好友申请与好友关系自动对齐：双方已是好友的未处理申请一律记为已通过，不再出现「已是好友还在等待中」
+- 会话已读加固：进入 / 回到 / 离开会话页各推一次已读，返回社群列表再补一次，避免小程序页面时序漏写导致角标不清零
+- 版本号 0.4.0 → 0.5.0，界面文案与 `package-lock.json` 同步
+
+### 验证
+
+- `npm run type-check` 通过
+- `npm run build:mp-weixin` 通过，产物可导入微信开发者工具
+- 全局搜索 `香友会 / forum / compose / post / PostWithState / InteractionKind` 无业务代码命中（CHANGELOG 历史条目除外）
+
 ## 0.4.0 — 2026-12-14
 
 按《小程序风险分析与优化方案》调整产品结构，补齐香友会与香牌两条线。仍是纯前端 Demo（`USE_MOCK = true`），数据落在本机存储，未接后端。
