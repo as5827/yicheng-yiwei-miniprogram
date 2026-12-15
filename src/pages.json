@@ -33,14 +33,6 @@
       }
     },
     {
-      "path": "pages/community/forum",
-      "style": {
-        "navigationStyle": "custom",
-        "backgroundColor": "#f7f2e7",
-        "enablePullDownRefresh": true
-      }
-    },
-    {
       "path": "pages/user/index",
       "style": {
         "navigationStyle": "custom",
@@ -55,14 +47,6 @@
       "pages": [
         {
           "path": "culture/detail",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
-        },
-        {
-          "path": "community/post",
-          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
-        },
-        {
-          "path": "community/compose",
           "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
         },
         {
@@ -103,6 +87,26 @@
         },
         {
           "path": "user/history",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "friend/search",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "friend/requests",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "chat/room",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "chat/group-create",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
+        },
+        {
+          "path": "chat/members",
           "style": { "navigationStyle": "custom", "backgroundColor": "#f7f2e7" }
         }
       ]

@@ -7,12 +7,15 @@
  * 城市这块只放「和定位有关」的操作，选城本身仍在 city/select 页：
  * 城市列表拉取、定位状态提示只写一份。
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
 import { chooseImage } from '../../platform/media'
 import { openLocationSettings } from '../../platform/location'
+import { USE_MOCK } from '../../services/config'
+import { DEMO_USERS, findDemoUser } from '../../services/demo-users'
+import { getActiveUserId, switchActiveUser } from '../../services/mock-session'
 import { useCityStore } from '../../stores/city'
 import { useUserStore } from '../../stores/user'
 import { errorText } from '../../utils/error'
@@ -23,10 +26,24 @@ const userStore = useUserStore()
 
 const locating = computed(() => cityStore.locateState === 'locating')
 
+/** 演示身份：一台手机存多个账号，切换即换视角 */
+const demoUsers = DEMO_USERS
+const activeUserId = ref(getActiveUserId())
+
 onShow(async () => {
+  activeUserId.value = getActiveUserId()
   await cityStore.init()
   await userStore.init()
 })
+
+async function switchDemo(id: string) {
+  if (id === activeUserId.value) return
+  switchActiveUser(id)
+  activeUserId.value = id
+  await userStore.init(true)
+  toast(`已切换到${findDemoUser(id)?.nickname ?? '演示账号'}`)
+  uni.reLaunch({ url: '/pages/culture/index' })
+}
 
 async function relocate() {
   if (locating.value) return
@@ -87,7 +104,7 @@ function clearRecords() {
 function about() {
   uni.showModal({
     title: '关于一城一味',
-    content: '河南地域文化导览 Demo v0.4.0\n内容仅限河南省，资料经人工审核。',
+    content: '河南地域文化导览 Demo v0.5.0\n内容仅限河南省，资料经人工审核。',
     showCancel: false,
     confirmText: '知道了'
   })
@@ -154,6 +171,26 @@ function about() {
       </view>
     </view>
 
+    <!-- 演示身份：非 mock 模式整块隐藏 -->
+    <block v-if="USE_MOCK">
+      <view class="sec">
+        <text class="sec__title">演示：切换身份</text>
+        <text class="sec__hint">本机存了三个账号，切换即换视角</text>
+      </view>
+      <view class="list">
+        <view v-for="u in demoUsers" :key="u.id" class="row" @tap="switchDemo(u.id)">
+          <view class="seal">
+            <text class="seal__text">{{ u.seal }}</text>
+          </view>
+          <view class="row__body">
+            <text class="row__label">{{ u.nickname }}</text>
+            <text class="row__sub">{{ u.serial }} · {{ u.cityName }}</text>
+          </view>
+          <SIcon v-if="u.id === activeUserId" name="check" :size="15" />
+        </view>
+      </view>
+    </block>
+
     <!-- 本地记录 -->
     <view class="sec">
       <text class="sec__title">本地记录</text>
@@ -172,7 +209,7 @@ function about() {
     <view class="list">
       <view class="row" @tap="about">
         <text class="row__label">一城一味</text>
-        <text class="row__value">v0.4.0 演示版</text>
+        <text class="row__value">v0.5.0 演示版</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
     </view>
@@ -216,6 +253,33 @@ function about() {
 }
 .row__value--link {
   color: $clay;
+}
+.row__body {
+  flex: 1;
+  min-width: 0;
+}
+.row__sub {
+  display: block;
+  margin-top: r(1);
+  font-size: r(10);
+  color: $ink-3;
+}
+.seal {
+  width: r(30);
+  height: r(30);
+  margin-right: r(9);
+  border-radius: r(8);
+  background: $clay;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.seal__text {
+  font-family: $serif;
+  font-size: r(14);
+  font-weight: 700;
+  color: $ink-inverse;
 }
 .row__avatar {
   width: r(30);

@@ -2,64 +2,72 @@
 /**
  * 社群（消息列表）。
  *
- * 参考微信的消息页：上面一个「问牌牌」功能入口，下面是会话列表。
- * 现在列表里有两类会话：
- *   牌牌团队 —— 官方账号，只发通知与使用说明，固定在第一条；
- *   问答会话 —— 问牌牌每次提问都会存一条，点开接着聊。
- *
- * 会话的渲染只有问答页一套实现，这里点开只写一个 id 过去，
- * 不在本页展开，避免两处各写一份聊天界面。
+ * 只承载好友与群聊：上面是「问牌牌」入口与「香友」管理入口，
+ * 下面是会话列表——牌牌团队是固定第一条，其余来自 chat.listRooms。
+ * 问答记录不在这里，统一走问牌牌里的历史页。
  */
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import SIcon from '../../components/common/s-icon.vue'
 import STabBar from '../../components/common/s-tabbar.vue'
 import SSkeleton from '../../components/common/s-skeleton.vue'
-import { listConversations } from '../../services/ai'
-import type { ChatSession } from '../../services/types'
-import { storage } from '../../platform/storage'
+import SEmpty from '../../components/common/s-empty.vue'
+import { listRooms, markRead } from '../../services/chat'
+import { listRequests } from '../../services/friend'
+import type { Room } from '../../services/types'
 import { useAppStore } from '../../stores/app'
-
-const SESSION_KEY = 'ai:active-session'
+import { errorText } from '../../utils/error'
+import { chatListTime } from '../../utils/time'
+import { toast } from '../../utils/toast'
 
 const app = useAppStore()
 
-const sessions = ref<ChatSession[]>([])
+const rooms = ref<Room[]>([])
+const pending = ref(0)
 const loading = ref(true)
+
+/** 未读数现算，不存累加计数 */
+const unread = (room: Room) => Math.max(0, room.lastSeq - room.lastReadSeq)
+
+const preview = (room: Room) => room.lastMessage || '还没有消息'
+
+/** 刚点开的会话 id，返回列表时用来补已读 */
+let visitedRoomId = ''
 
 async function load() {
   loading.value = true
   try {
-    sessions.value = await listConversations()
+    const [list, requests] = await Promise.all([listRooms(), listRequests()])
+    rooms.value = list
+    pending.value = requests.incoming.filter((r) => r.status === 'pending').length
   } catch (e) {
-    console.warn('[community] 会话列表拉取失败', e)
+    console.warn('[community] 会话列表拉取失败', errorText(e))
   } finally {
     loading.value = false
   }
 }
 
-onShow(load)
+onShow(async () => {
+  await load()
+  // 从会话页回来时补一次已读：已读本该由会话页写，
+  // 但小程序里首次 onShow 可能早于会话页 onLoad，漏掉那次写入角标就会一直挂着
+  const id = visitedRoomId
+  visitedRoomId = ''
+  if (!id) return
+  const row = rooms.value.find((r) => r.id === id)
+  if (!row || unread(row) === 0) return
+  try {
+    await markRead(id, row.lastSeq)
+    // 只改本条，避免整页再拉一次造成列表闪一下
+    row.lastReadSeq = row.lastSeq
+  } catch (e) {
+    console.warn('[community] 补标已读失败', e)
+  }
+})
 
-/** 微信式时间：今天只看时分，昨天写「昨天」，更早看月日 */
-function fmt(iso: string) {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const now = new Date()
-  const sameDay = (a: Date, b: Date) =>
-    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
-
-  if (sameDay(d, now)) return `${pad(d.getHours())}:${pad(d.getMinutes())}`
-  const yesterday = new Date(now.getTime() - 86400000)
-  if (sameDay(d, yesterday)) return '昨天'
-  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
-/** 会话预览取最后一条消息，太长由样式截断 */
-function preview(s: ChatSession) {
-  const last = s.messages[s.messages.length - 1]
-  const text = last?.text?.replace(/\s+/g, ' ').trim()
-  return text || '继续这轮问答'
+function openRoom(room: Room) {
+  visitedRoomId = room.id
+  uni.navigateTo({ url: `/pages-sub/chat/room?id=${room.id}` })
 }
 
 function goAsk() {
@@ -70,9 +78,41 @@ function goTeam() {
   uni.navigateTo({ url: '/pages-sub/ai/team' })
 }
 
-function openSession(s: ChatSession) {
-  storage.set(SESSION_KEY, s.id)
-  uni.navigateTo({ url: '/pages/ai/index' })
+function goFriends() {
+  uni.navigateTo({ url: '/pages-sub/friend/requests' })
+}
+
+function goSearch() {
+  uni.navigateTo({ url: '/pages-sub/friend/search' })
+}
+
+function goGroupCreate() {
+  uni.navigateTo({ url: '/pages-sub/chat/group-create' })
+}
+
+function more() {
+  uni.showActionSheet({
+    itemList: ['发起群聊', '加香友'],
+    success: (res) => {
+      if (res.tapIndex === 0) goGroupCreate()
+      else goSearch()
+    }
+  })
+}
+
+function markRoomRead(room: Room) {
+  uni.showActionSheet({
+    itemList: ['标为已读'],
+    success: async () => {
+      try {
+        await markRead(room.id, room.lastSeq)
+        toast('已标为已读')
+        await load()
+      } catch (e) {
+        toast(errorText(e, '操作失败'))
+      }
+    }
+  })
 }
 </script>
 
@@ -81,7 +121,7 @@ function openSession(s: ChatSession) {
     <view class="head" :style="{ paddingTop: app.system.statusBarHeight + 'px' }">
       <view class="head__inner">
         <text class="head__title">社群</text>
-        <text class="head__sub">消息与答疑</text>
+        <text class="head__sub">香友与答疑</text>
       </view>
     </view>
 
@@ -97,6 +137,21 @@ function openSession(s: ChatSession) {
       <SIcon name="chevron-right" :size="14" />
     </view>
 
+    <!-- 香友管理入口：好友与申请都在这一页 -->
+    <view class="ask ask--plain" @tap="goFriends">
+      <view class="ask__mark ask__mark--soft">
+        <SIcon name="community" :size="17" />
+      </view>
+      <view class="ask__body">
+        <text class="ask__title">香友</text>
+        <text class="ask__sub">好友列表 · 收到的申请 · 我发出的</text>
+      </view>
+      <view v-if="pending" class="badge">
+        <text class="badge__text">{{ pending > 99 ? '99+' : pending }}</text>
+      </view>
+      <SIcon name="chevron-right" :size="14" />
+    </view>
+
     <view v-if="loading" class="pad">
       <SSkeleton variant="card" />
       <SSkeleton variant="card" />
@@ -104,7 +159,7 @@ function openSession(s: ChatSession) {
 
     <block v-else>
       <view class="list">
-        <!-- 官方账号固定第一条，形态对齐微信里的「微信团队」：一行会话，预览是最近一条通知 -->
+        <!-- 官方账号固定第一条，形态对齐微信里的「微信团队」 -->
         <view class="row" @tap="goTeam">
           <view class="avatar avatar--team">
             <text class="avatar__text">牌</text>
@@ -120,31 +175,49 @@ function openSession(s: ChatSession) {
           </view>
         </view>
 
-        <!-- 问答会话 -->
-        <view v-for="s in sessions" :key="s.id" class="row" @tap="openSession(s)">
-          <view class="avatar">
-            <text class="avatar__text">{{ s.cityName.slice(0, 1) }}</text>
+        <!-- 好友与群聊会话 -->
+        <view
+          v-for="r in rooms"
+          :key="r.id"
+          class="row"
+          @tap="openRoom(r)"
+          @longpress="markRoomRead(r)"
+        >
+          <view class="avatar" :class="{ 'avatar--group': r.type === 'group' }">
+            <text class="avatar__text">{{ r.type === 'group' ? '群' : r.name.slice(0, 1) }}</text>
           </view>
           <view class="row__body">
             <view class="row__top">
-              <text class="row__title">{{ s.title }}</text>
-              <text class="row__time">{{ fmt(s.updatedAt) }}</text>
+              <text class="row__title">{{ r.name }}</text>
+              <text class="row__time">{{ chatListTime(r.updatedAt) }}</text>
             </view>
             <view class="row__bottom">
-              <text class="row__preview">{{ preview(s) }}</text>
+              <text class="row__preview">{{ preview(r) }}</text>
+              <view v-if="unread(r)" class="badge badge--inline">
+                <text class="badge__text">{{ unread(r) > 99 ? '99+' : unread(r) }}</text>
+              </view>
             </view>
           </view>
         </view>
       </view>
 
-      <view v-if="!sessions.length" class="empty">
-        <text class="empty__text">还没有问答会话，问牌牌会自动存在这里</text>
-      </view>
-
-      <view class="foot">
-        <text class="foot__text">问答只保存在本机当前身份下，换账号看不到</text>
-      </view>
+      <SEmpty
+        v-if="!rooms.length"
+        text="还没有和香友聊天"
+        hint="先按香友编号加好友，对方通过后就能在这里聊"
+        action="加香友"
+        @action="goSearch"
+      />
     </block>
+
+    <view class="more">
+      <text class="more__text">长按会话可以标为已读</text>
+    </view>
+
+    <!-- 右下角新建：加香友 / 发起群聊 -->
+    <view class="fab" @tap="more">
+      <SIcon name="plus" :size="20" />
+    </view>
 
     <STabBar current="community" />
   </view>
@@ -161,7 +234,7 @@ function openSession(s: ChatSession) {
   flex-direction: column;
 }
 
-/* 问牌牌入口 */
+/* 问牌牌与香友入口 */
 .ask {
   display: flex;
   align-items: center;
@@ -172,6 +245,10 @@ function openSession(s: ChatSession) {
   border: 1px solid $line;
   box-shadow: $shadow-card;
 }
+.ask--plain {
+  margin-top: r(10);
+  box-shadow: none;
+}
 .ask__mark {
   width: r(34);
   height: r(34);
@@ -181,6 +258,9 @@ function openSession(s: ChatSession) {
   align-items: center;
   justify-content: center;
   flex: none;
+}
+.ask__mark--soft {
+  background: $paper-3;
 }
 .ask__body {
   flex: 1;
@@ -226,11 +306,17 @@ function openSession(s: ChatSession) {
   width: r(40);
   height: r(40);
   border-radius: r(10);
-  background: $paper-3;
+  background: $clay-soft;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
+}
+.avatar__text {
+  font-family: $serif;
+  font-size: r(17);
+  font-weight: 700;
+  color: $clay;
 }
 .avatar--team {
   background: $clay;
@@ -238,10 +324,10 @@ function openSession(s: ChatSession) {
 .avatar--team .avatar__text {
   color: $ink-inverse;
 }
-.avatar__text {
-  font-family: $serif;
-  font-size: r(18);
-  font-weight: 700;
+.avatar--group {
+  background: $paper-3;
+}
+.avatar--group .avatar__text {
   color: $ink-2;
 }
 .row__body {
@@ -280,21 +366,49 @@ function openSession(s: ChatSession) {
   @include clamp(1);
 }
 
-.empty {
-  padding: r(14) $gap-page 0;
+.badge {
+  flex: none;
+  min-width: r(17);
+  height: r(17);
+  margin-left: r(8);
+  padding: 0 r(5);
+  border-radius: $radius-pill;
+  background: $clay;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.empty__text {
-  font-size: r(10.5);
-  color: $ink-3;
+.badge--inline {
+  margin-left: r(6);
+}
+.badge__text {
+  font-size: r(9);
+  font-weight: 600;
+  color: $ink-inverse;
 }
 
-.foot {
-  margin-top: r(14);
+.more {
+  margin-top: r(12);
   display: flex;
   justify-content: center;
 }
-.foot__text {
+.more__text {
   font-size: r(10);
   color: $ink-3;
+}
+
+.fab {
+  position: fixed;
+  right: r(18);
+  bottom: calc(#{r(84)} + env(safe-area-inset-bottom));
+  z-index: 20;
+  width: r(48);
+  height: r(48);
+  border-radius: 50%;
+  background: $clay;
+  box-shadow: $shadow-card;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>

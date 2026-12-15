@@ -56,7 +56,7 @@ async function toggleAuth() {
 function about() {
   uni.showModal({
     title: '关于一城一味',
-    content: '河南地域文化导览 Demo v0.4.0\n内容仅限河南省，资料经人工审核。',
+    content: '河南地域文化导览 Demo v0.5.0\n内容仅限河南省，资料经人工审核。',
     showCancel: false,
     confirmText: '知道了'
   })
@@ -135,12 +135,6 @@ function about() {
         <text class="row__hint">{{ plaques ? `${plaques} 枚` : '未绑定' }}</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
-      <view class="row" @tap="go('/pages/community/forum')">
-        <view class="row__icon"><SIcon name="community" :size="17" /></view>
-        <text class="row__label">香友会</text>
-        <text class="row__hint">香友动态</text>
-        <SIcon name="chevron-right" :size="14" />
-      </view>
       <view class="row" @tap="go('/pages-sub/user/settings')">
         <view class="row__icon"><SIcon name="settings" :size="17" /></view>
         <text class="row__label">设置</text>
@@ -149,13 +143,13 @@ function about() {
       <view class="row" @tap="about">
         <view class="row__icon"><SIcon name="info" :size="17" /></view>
         <text class="row__label">关于一城一味</text>
-        <text class="row__hint">v0.4.0</text>
+        <text class="row__hint">v0.5.0</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
     </view>
 
     <view class="foot">
-      <text class="foot__text">一城一味 v0.4.0 · 演示版</text>
+      <text class="foot__text">一城一味 v0.5.0 · 演示版</text>
       <text class="foot__text">内容仅限河南省 · 资料经人工审核</text>
     </view>
 

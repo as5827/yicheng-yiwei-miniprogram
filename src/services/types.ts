@@ -213,59 +213,73 @@ export interface BoundPlaque extends IncensePlaque {
   boundAt: string
 }
 
-/* ------------------------------ 香友会 ------------------------------ */
+/* ------------------------------ 香友 ------------------------------ */
 
-/** 香友发的帖子。正文用 \n\n 分段，详情页按段落渲染 */
-export interface Post {
+/**
+ * 香友之间只有「好友 + 群聊」两件事，不做公开广场。
+ * 会话与消息的类型见下方「会话」一节。
+ */
+
+export type FriendRequestStatus = 'pending' | 'accepted' | 'rejected'
+
+/** 好友申请：双方信息都冗余存一份，列表页不用再查人 */
+export interface FriendRequest {
   id: string
-  authorName: string
-  /** 头像上的一个字，没有头像图时用印章样式兜底 */
-  authorSeal: string
-  cityName: string
-  tag: string
-  title: string
-  body: string
-  illo: IlloName
-  tone: Tone
+  fromId: string
+  fromName: string
+  fromSerial: string
+  toId: string
+  toName: string
+  toSerial: string
+  /** 验证消息，可空 */
+  note: string
+  status: FriendRequestStatus
   createdAt: string
+  handledAt?: string
 }
 
-/** 列表项：在帖子基础上带上计数和当前用户的互动状态 */
-export interface PostWithState extends Post {
-  likes: number
-  collects: number
-  comments: number
-  liked: boolean
-  collected: boolean
-}
-
-/** 发帖入参：城市与作者由服务端按当前身份补 */
-export interface PostInput {
-  title: string
-  body: string
-  tag: string
-}
-
-export interface PostComment {
+export interface Friend {
   id: string
-  postId: string
-  /** 帖子的标题，按条展示评论时不用再查一次帖子 */
-  postTitle: string
-  userId: string
-  userName: string
+  name: string
+  serial: string
+  cityName: string
+  /** 头像兜底用的印章字 */
+  seal: string
+  addedAt: string
+}
+
+/* ------------------------------ 会话与消息 ------------------------------ */
+
+export type RoomType = 'single' | 'group'
+
+/** 发送态：本地先摸一条 sending 进列表，失败标 failed 长按重发 */
+export type MessageState = 'sending' | 'ok' | 'failed'
+
+/**
+ * 单聊与群聊共用一张表，靠 type 区分。
+ * 未读数不落库，一律用 lastSeq - lastReadSeq 现算。
+ */
+export interface Room {
+  id: string
+  type: RoomType
+  name: string
+  memberIds: string[]
+  ownerId: string
+  lastSeq: number
+  lastMessage: string
+  updatedAt: string
+  lastReadSeq: number
+}
+
+export interface Message {
+  id: string
+  roomId: string
+  /** 房间内单调递增，排序和分页都只认它，不看时间戳 */
+  seq: number
+  senderId: string
+  senderName: string
   text: string
-  at: string
+  createdAt: string
+  state: MessageState
 }
 
-/** 点赞 / 收藏记录，按条存，计数直接从记录算 */
-export type InteractionKind = 'like' | 'collect'
-
-export interface InteractionRecord {
-  id: string
-  kind: InteractionKind
-  postId: string
-  postTitle: string
-  userId: string
-  userName: string
-  at: string
-}

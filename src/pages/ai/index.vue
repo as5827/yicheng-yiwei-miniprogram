@@ -168,7 +168,7 @@ function goSelect() {
   uni.navigateTo({ url: '/pages/city/select' })
 }
 
-/** 从香友会或香牌详情进来是二级页，自己画一个返回键 */
+/** 从社群页或香牌详情进来是二级页，自己画一个返回键 */
 function goBack() {
   const pages = getCurrentPages()
   if (pages.length > 1) uni.navigateBack()

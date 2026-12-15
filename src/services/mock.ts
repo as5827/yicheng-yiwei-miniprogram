@@ -12,6 +12,7 @@
 
 import { getAuth, saveAuth, userSerial } from '../platform/auth'
 import { storage } from '../platform/storage'
+import { ensureDemoSession } from './mock-session'
 import {
   articles,
   attractions,
@@ -345,12 +346,14 @@ export async function submitFeedback(messageKey: string, rating: FeedbackRating)
 export async function getMe(): Promise<Me> {
   await sleep(80)
   const auth = getAuth()
+  // 游客态仍用设备标识派生编号；登录/演示账号用固定编号，好友按编号才搜得到
+  const demo = auth.isGuest ? null : ensureDemoSession()
   return {
     id: auth.userId,
     nickname: auth.nickname,
     avatar: auth.avatar,
     isGuest: auth.isGuest,
-    serial: userSerial(auth.userId),
+    serial: demo ? demo.serial : userSerial(auth.userId),
     joinedAt: auth.isGuest ? undefined : '2026-11-30'
   }
 }
