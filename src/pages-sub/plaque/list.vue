@@ -78,7 +78,7 @@ function confirmUnbind(row: BoundPlaque) {
     <view class="tip">
       <SIcon name="spark" :size="14" />
       <text class="tip__text">
-        香牌是权益凭证，不是门禁。一枚牌解锁一座城的讲解与专属问答，没有牌也能正常逛内容。
+        点开香牌，查看香韵、养护方法和你选的配件。没有实物也可以先体验绑定。
       </text>
     </view>
 
@@ -102,7 +102,13 @@ function confirmUnbind(row: BoundPlaque) {
         <view v-for="p in rows" :key="p.uid" class="card">
           <view class="card__main" @tap="open(p.uid)">
             <view class="face" :class="`tone-${p.tone}`">
-              <image class="face__illo" :src="`/static/illos/${p.illo}.png`" mode="aspectFit" />
+              <image v-if="p.cover" class="face__photo" :src="p.cover" mode="aspectFill" />
+              <image
+                v-else
+                class="face__illo"
+                :src="`/static/illos/${p.illo}.png`"
+                mode="aspectFit"
+              />
             </view>
             <view class="info">
               <view class="info__top">
@@ -177,6 +183,11 @@ function confirmUnbind(row: BoundPlaque) {
   align-items: center;
   justify-content: center;
   flex: none;
+}
+.face__photo {
+  width: 100%;
+  height: 100%;
+  border-radius: r(9);
 }
 .face__illo {
   width: r(32);

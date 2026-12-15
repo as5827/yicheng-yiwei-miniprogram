@@ -13,41 +13,43 @@
 
 /* 自绘导航栏的头部容器 */
 .head {
-  background: linear-gradient(135deg, #7d241e 0%, #a83224 58%, #c05230 100%);
+  background: transparent;
   position: relative;
-  overflow: hidden;
-  box-shadow: 0 r(5) r(16) rgba(104, 34, 27, .16);
+  overflow: visible;
+  border-bottom: 1px solid rgba(157, 113, 71, 0.2);
 }
 .head::after {
   content: '';
   position: absolute;
-  top: r(-46);
-  right: r(42);
-  width: r(132);
-  height: r(132);
-  border: 1px solid rgba(255, 230, 192, .2);
-  border-radius: 50%;
-  box-shadow: 0 0 0 r(9) rgba(255, 230, 192, .055), 0 0 0 r(22) rgba(255, 230, 192, .035);
-  pointer-events: none;
+  left: $gap-page;
+  bottom: r(-1);
+  width: r(32);
+  height: r(3);
+  background: $clay;
 }
 .head__inner {
-  padding: r(13) $gap-page r(15);
+  padding: r(8) $gap-page r(9);
 }
 .head__title {
   font-family: $serif;
-  font-size: r(23);
+  font-size: r(21);
   font-weight: 700;
   letter-spacing: r(1.5);
-  color: #fff4df;
+  color: $ink;
 }
 .head__sub {
   display: block;
-  margin-top: r(4);
-  font-size: $fs-body;
-  color: rgba(255, 242, 218, 0.78);
+  margin-top: r(1);
+  font-size: $fs-note;
+  color: $ink-3;
   letter-spacing: r(0.5);
 }
 
+/* #ifndef H5 */
+.page .head .head__inner {
+  padding-right: 104px;
+}
+/* #endif */
 /* 章节标题：左侧一道赭红短竖线 */
 .sec {
   display: flex;
@@ -132,19 +134,19 @@
 
 /* 插画底色 */
 .tone-clay {
-  background: $clay-soft;
+  background: #edc2a7;
 }
 .tone-celadon {
-  background: $celadon-soft;
+  background: #b5cdb5;
 }
 .tone-ochre {
-  background: $ochre-soft;
+  background: #efd080;
 }
 .tone-plum {
-  background: $plum-soft;
+  background: #d0a2aa;
 }
 .tone-paper {
-  background: $paper-3;
+  background: #dfcaa0;
 }
 
 /* input 占位符颜色（小程序要用 placeholder-class） */

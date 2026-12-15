@@ -10,6 +10,23 @@ import type { IncensePlaque } from './types'
 
 export const plaques: IncensePlaque[] = [
   {
+    uid: 'HN-ZMD-0003',
+    cityId: 2,
+    cityName: '驻马店',
+    name: '梁祝化蝶',
+    scent: '蝴蝶兰',
+    note: '柔和的花香，配一束粉白相间的流苏。',
+    story:
+      '驻马店的梁祝传说，落在了这枚香牌的双翼上。顺着翅尖看，弯曲的线条收拢到牌心。轻提挂绳，串珠间的小蝶也跟着动了起来。',
+    cover: '/static/illos/incense-pendant-plan.jpg',
+    narration: '/static/scent/butterfly.mp3',
+    care: '取下后放回干燥的盒中，让流苏自然垂顺。避开水汽和阳光直晒。',
+    unlocks: ['驻马店城市导览', '驻马店文化问答'],
+    illo: 'grain',
+    tone: 'plum',
+    batch: 'DEMO-ZMD-03'
+  },
+  {
     uid: 'HN-ZZ-0001',
     cityId: 1,
     cityName: '郑州',

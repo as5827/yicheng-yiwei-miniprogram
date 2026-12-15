@@ -13,13 +13,13 @@
 }
 
 /* 一、背景色 */
-$paper: #f4ead8; // 页面底色
-$paper-2: #fff9ed; // 卡片
+$paper: #fff9ef; // 页面底色
+$paper-2: #fffefa; // 卡片
 $paper-3: #ead9bd; // 次级底
 $paper-4: #fbf2e2; // 弱提示底
 
 /* 二、主色与辅助色：取自仰韶彩陶的赭红、汝窑的天青 */
-$clay: #bb3826;
+$clay: #ad2335;
 $clay-soft: #f5d9cc;
 $celadon: #477a70;
 $celadon-soft: #d8e9dd;
@@ -32,7 +32,7 @@ $white: #ffffff;
 /* 三、文字层次 */
 $ink: #302018; // 正文
 $ink-2: #685044; // 次要文字
-$ink-3: #99816d; // 弱化文字
+$ink-3: #795f51; // 弱化文字
 $ink-inverse: #fffdf8;
 
 /* 四、边框与分隔 */
@@ -54,14 +54,15 @@ $lh-prose: 1.95;
 $gap-page: r(18);
 $gap-block: r(12);
 $radius-sm: r(8);
-$radius-card: r(16);
+$radius-card: r(11);
 $radius-lg: r(18);
 $radius-pill: r(999);
 $shadow-card: 0 r(5) r(18) rgba(107, 58, 30, 0.09);
 
 /* 字体：标题走衬线，正文走系统黑体。真机衬线可用性见 README「字体」一节 */
-$serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
-$sans: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", sans-serif;
+$brush: 'STKaiti', 'Kaiti SC', 'KaiTi', 'Songti SC', serif;
+$serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', serif;
+$sans: -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Noto Sans SC', sans-serif;
 
 /* 常用混入 */
 @mixin card {

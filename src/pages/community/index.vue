@@ -241,10 +241,9 @@ function markRoomRead(room: Room) {
   margin: r(4) $gap-page 0;
   padding: r(12) r(13);
   border-radius: $radius-card;
-  background: linear-gradient(120deg, #8b2921, #c44b2c 70%, #d78943);
-  border: 1px solid rgba(255, 218, 161, .6);
+  background: $paper-2;
+  border: 1px solid $line;
   box-shadow: $shadow-card;
-  color: #fff4df;
 }
 .ask--plain {
   margin-top: r(10);
@@ -254,7 +253,7 @@ function markRoomRead(room: Room) {
   width: r(34);
   height: r(34);
   border-radius: r(10);
-  background: rgba(255, 232, 192, .2);
+  background: $clay-soft;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -272,13 +271,13 @@ function markRoomRead(room: Room) {
   font-family: $serif;
   font-size: r(14.5);
   font-weight: 700;
-  color: #fff2d9;
+  color: $ink;
 }
 .ask__sub {
   display: block;
   margin-top: r(2);
   font-size: r(10.5);
-  color: rgba(255, 242, 218, .8);
+  color: $ink-3;
   @include clamp(1);
 }
 
