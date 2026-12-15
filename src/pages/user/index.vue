@@ -73,7 +73,12 @@ function about() {
 
     <!-- 身份卡 -->
     <view class="profile">
-      <image v-if="userStore.me?.avatar" class="profile__avatar" :src="userStore.me.avatar" mode="aspectFill" />
+      <image
+        v-if="userStore.me?.avatar"
+        class="profile__avatar"
+        :src="userStore.me.avatar"
+        mode="aspectFill"
+      />
       <view v-else class="seal">
         <text class="seal__text">味</text>
       </view>
@@ -89,6 +94,13 @@ function about() {
       </view>
     </view>
 
+    <view class="case" @tap="go('/pages-sub/plaque/list')">
+      <image class="case__art" src="/static/scent/butterfly.jpg" mode="aspectFill" />
+      <view class="case__body"
+        ><text class="case__name">我的香牌　{{ plaques }} 枚</text
+        ><text>{{ plaques ? '查看香韵、搭配与养护' : '绑定一枚香牌' }}　→</text></view
+      >
+    </view>
     <!-- 三个数字 -->
     <view class="stats">
       <view class="stat" @tap="go('/pages-sub/user/collections')">
@@ -129,12 +141,6 @@ function about() {
     </view>
 
     <view class="rows">
-      <view class="row" @tap="go('/pages-sub/plaque/list')">
-        <view class="row__icon"><SIcon name="spark" :size="17" /></view>
-        <text class="row__label">我的香牌</text>
-        <text class="row__hint">{{ plaques ? `${plaques} 枚` : '未绑定' }}</text>
-        <SIcon name="chevron-right" :size="14" />
-      </view>
       <view class="row" @tap="go('/pages/community/forum')">
         <view class="row__icon"><SIcon name="community" :size="17" /></view>
         <text class="row__label">香友会</text>
@@ -165,7 +171,7 @@ function about() {
 
 <style lang="scss" scoped>
 .page {
-  padding-bottom: r(70);
+  padding-bottom: calc(#{r(92)} + env(safe-area-inset-bottom));
 }
 
 .head__inner {
@@ -178,16 +184,16 @@ function about() {
   margin: r(6) $gap-page 0;
   padding: r(14);
   border-radius: $radius-card;
-  background: linear-gradient(125deg, #77241f 0%, #a93327 62%, #ca7039 100%);
-  border: 1px solid rgba(255, 219, 162, .55);
-  box-shadow: 0 r(8) r(20) rgba(106, 40, 27, .2);
+  background: #871e34;
+  border: 1px solid rgba(255, 219, 162, 0.55);
+  box-shadow: 0 r(8) r(20) rgba(106, 40, 27, 0.2);
 }
 .seal {
   width: r(44);
   height: r(44);
   border-radius: r(10);
   background: linear-gradient(145deg, #e6b45d, #c78538);
-  border: 1px solid rgba(255, 238, 197, .72);
+  border: 1px solid rgba(255, 238, 197, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -221,14 +227,14 @@ function about() {
   display: block;
   margin-top: r(2);
   font-size: r(10.5);
-  color: rgba(255, 240, 214, .78);
+  color: rgba(255, 240, 214, 0.78);
 }
 .profile__serial {
   display: inline-block;
   margin-top: r(5);
   padding: r(2) r(7);
   border-radius: r(5);
-  background: rgba(255, 236, 201, .15);
+  background: rgba(255, 236, 201, 0.15);
   font-size: r(10);
   letter-spacing: r(0.4);
   color: #f5dcaf;
@@ -237,7 +243,8 @@ function about() {
   flex: none;
   padding: r(6) r(13);
   border-radius: $radius-pill;
-  border: 1px solid $clay;
+  background: $paper-2;
+  border: 1px solid $paper-2;
 }
 .profile__btn-text {
   font-size: r(11.5);
@@ -245,12 +252,39 @@ function about() {
   font-weight: 600;
 }
 
+.case {
+  background: #f9c5b3;
+  border-radius: r(10);
+  margin: r(14) $gap-page 0;
+  position: relative;
+  overflow: hidden;
+}
+.case__art {
+  position: absolute;
+  right: 0;
+  top: r(-22);
+  width: r(145);
+  height: r(145);
+  mix-blend-mode: multiply;
+}
+.case__body {
+  padding: r(16);
+  font-size: r(13);
+  color: #6b1b24;
+}
+.case__name {
+  font-family: $serif;
+  font-weight: bold;
+  display: block;
+  margin-bottom: r(6);
+  font-size: r(19);
+}
 .stats {
   display: flex;
   margin: r(12) $gap-page 0;
   padding: r(13) 0;
   border-radius: r(14);
-  background: linear-gradient(110deg, #fff7e7, #f2dfbd);
+  background: $paper-2;
   border: 1px solid #e4c696;
   box-shadow: $shadow-card;
 }

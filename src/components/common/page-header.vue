@@ -50,6 +50,12 @@ function onBack() {
   align-items: center;
   padding: r(6) r(16) r(10);
 }
+/* #ifndef H5 */
+.hdr__inner {
+  padding-right: 104px;
+  min-height: 48px;
+}
+/* #endif */
 .hdr__btn {
   width: r(32);
   height: r(32);

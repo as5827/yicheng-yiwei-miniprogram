@@ -38,32 +38,39 @@ const emit = defineEmits<{ (e: 'update:modelValue', v: string): void }>()
 .cats {
   white-space: nowrap;
   margin-top: r(14);
+  border-bottom: 1px solid $line;
 }
 .cats__row {
   display: inline-flex;
-  padding: 0 $gap-page;
+  padding: 0 $gap-page r(5);
 }
 .cat {
   flex: none;
   white-space: nowrap;
-  margin-right: r(8);
-  padding: r(6) r(14);
-  border-radius: $radius-pill;
-  background: linear-gradient(180deg, #fffaf0, #f6e8ce);
-  border: 1px solid #e5cea5;
-  box-shadow: 0 r(2) r(6) rgba(104, 62, 33, .06);
+  position: relative;
+  margin-right: r(21);
+  padding: r(7) 0 r(8);
+  background: transparent;
 }
 .cat.on {
-  background: linear-gradient(110deg, #b93024, #dd6c32);
-  border-color: #b93024;
-  box-shadow: 0 r(4) r(10) rgba(176, 50, 34, .22);
+  background: transparent;
+}
+.cat.on::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: r(-6);
+  height: r(3);
+  background: $clay;
 }
 .cat__text {
-  font-size: r(12);
+  font-family: $serif;
+  font-size: r(12.5);
   color: $ink-2;
 }
 .cat.on .cat__text {
-  color: $ink-inverse;
-  font-weight: 600;
+  color: $clay;
+  font-weight: 700;
 }
 </style>

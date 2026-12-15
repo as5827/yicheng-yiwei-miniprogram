@@ -188,6 +188,10 @@ export interface CityPreference {
  * 一枚牌对应一座城；一个账号可以绑多枚，也可以解绑。
  */
 export interface IncensePlaque {
+  /** 城市系列可选的产品图与讲解 */
+  cover?: string
+  narration?: string
+  story?: string
   /** 牌背印刷的字符串，如 HN-ZZ-0001 */
   uid: string
   cityId: number

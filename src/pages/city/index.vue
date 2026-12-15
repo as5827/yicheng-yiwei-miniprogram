@@ -15,6 +15,7 @@ import STabBar from '../../components/common/s-tabbar.vue'
 import SSkeleton from '../../components/common/s-skeleton.vue'
 import SError from '../../components/common/s-error.vue'
 import SEmpty from '../../components/common/s-empty.vue'
+import FolioStrip from '../../components/city/folio-strip.vue'
 import AttractionCard from '../../components/city/attraction-card.vue'
 import RouteCard from '../../components/city/route-card.vue'
 import { getAttractions, getCity, getRoutes } from '../../services/city'
@@ -88,7 +89,7 @@ function goCulture() {
       <view class="head__inner">
         <view class="head__left">
           <text class="head__title">城市导览</text>
-          <text class="head__sub">选一座城，按它自己的节奏走</text>
+          <text class="head__sub">跟着香牌，走进街巷</text>
         </view>
         <view class="switch" @tap="goSelect">
           <text class="switch__text">切换</text>
@@ -97,6 +98,7 @@ function goCulture() {
       </view>
     </view>
 
+    <FolioStrip />
     <view v-if="loading" class="pad">
       <SSkeleton variant="line" :height="120" />
       <view class="gap" />
@@ -123,7 +125,11 @@ function goCulture() {
       <view class="source">
         <SIcon name="pin" :size="12" />
         <text class="source__text">当前城市来源：{{ cityStore.sourceLabel }}</text>
-        <text v-if="cityStore.canUseRecommended" class="source__reset" @tap="cityStore.useRecommended()">
+        <text
+          v-if="cityStore.canUseRecommended"
+          class="source__reset"
+          @tap="cityStore.useRecommended()"
+        >
           回到 {{ cityStore.recommended?.name }}
         </text>
       </view>
@@ -156,7 +162,6 @@ function goCulture() {
 
       <view class="enter" @tap="goCulture">
         <text class="enter__text">看 {{ city.name }} 的文化内容</text>
-        <SIcon name="chevron-right" :size="14" />
       </view>
       <view class="foot">
         <text class="foot__text">景点与路线的开放时间会调整，出发前再确认一次</text>
@@ -169,7 +174,7 @@ function goCulture() {
 
 <style lang="scss" scoped>
 .page {
-  padding-bottom: r(70);
+  padding-bottom: calc(#{r(92)} + env(safe-area-inset-bottom));
 }
 
 .head__inner {
@@ -202,7 +207,7 @@ function goCulture() {
 }
 
 .intro {
-  margin: r(6) $gap-page 0;
+  margin: r(22) $gap-page 0;
   padding: r(16);
   border-radius: $radius-card;
   background: linear-gradient(145deg, #fff8e9 0%, #f3dfbf 100%);
@@ -225,7 +230,7 @@ function goCulture() {
   width: r(56);
   height: r(56);
   opacity: 1;
-  filter: drop-shadow(0 r(3) r(4) rgba(99, 51, 26, .15));
+  filter: drop-shadow(0 r(3) r(4) rgba(99, 51, 26, 0.15));
 }
 .intro__sub {
   display: block;
@@ -281,8 +286,8 @@ function goCulture() {
   margin: r(20) $gap-page 0;
   padding: r(11);
   border-radius: $radius-pill;
-  border: 1px solid rgba(187, 56, 38, .28);
-  background: linear-gradient(100deg, $clay, #d16b36);
+  border: 1px solid rgba(187, 56, 38, 0.28);
+  background: $clay;
 }
 .enter__text {
   margin-right: r(4);

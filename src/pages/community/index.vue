@@ -47,7 +47,9 @@ function fmt(iso: string) {
   const pad = (n: number) => String(n).padStart(2, '0')
   const now = new Date()
   const sameDay = (a: Date, b: Date) =>
-    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
 
   if (sameDay(d, now)) return `${pad(d.getHours())}:${pad(d.getMinutes())}`
   const yesterday = new Date(now.getTime() - 86400000)
@@ -62,6 +64,9 @@ function preview(s: ChatSession) {
   return text || '继续这轮问答'
 }
 
+function forum() {
+  uni.navigateTo({ url: '/pages/community/forum' })
+}
 function goAsk() {
   uni.navigateTo({ url: '/pages/ai/index' })
 }
@@ -80,11 +85,19 @@ function openSession(s: ChatSession) {
   <view class="page">
     <view class="head" :style="{ paddingTop: app.system.statusBarHeight + 'px' }">
       <view class="head__inner">
-        <text class="head__title">社群</text>
-        <text class="head__sub">消息与答疑</text>
+        <text class="head__title">香友会</text>
+        <text class="head__sub">分享香牌搭配，聊聊家乡的味道</text>
       </view>
     </view>
 
+    <view class="invite" @tap="forum">
+      <image class="print" src="/static/scent/peony.jpg" mode="aspectFill" />
+      <view class="invite-copy"
+        ><text class="invite-title">你的家乡是什么味？</text>
+        <text>看香友动态，发帖聊一聊　→</text></view
+      >
+    </view>
+    <view class="sec"><text class="sec__title">消息与问答</text></view>
     <!-- 问牌牌：功能入口放在列表上面，不占会话位 -->
     <view class="ask" @tap="goAsk">
       <view class="ask__mark">
@@ -152,7 +165,7 @@ function openSession(s: ChatSession) {
 
 <style lang="scss" scoped>
 .page {
-  padding-bottom: r(80);
+  padding-bottom: calc(#{r(92)} + env(safe-area-inset-bottom));
 }
 
 .head__inner {
@@ -161,6 +174,34 @@ function openSession(s: ChatSession) {
   flex-direction: column;
 }
 
+.invite {
+  position: relative;
+  overflow: hidden;
+  margin: r(10) $gap-page 0;
+  background: #f8c4bc;
+  border-radius: r(10);
+}
+.print {
+  position: absolute;
+  right: r(-28);
+  width: r(167);
+  height: r(167);
+  top: r(-18);
+  mix-blend-mode: multiply;
+}
+.invite-copy {
+  position: relative;
+  color: #741c2a;
+  padding: r(29) r(14);
+  font-size: r(12);
+}
+.invite-title {
+  font-size: r(21);
+  font-weight: bold;
+  font-family: $brush;
+  display: block;
+  margin-bottom: r(10);
+}
 /* 问牌牌入口 */
 .ask {
   display: flex;
@@ -168,8 +209,8 @@ function openSession(s: ChatSession) {
   margin: r(4) $gap-page 0;
   padding: r(12) r(13);
   border-radius: $radius-card;
-  background: linear-gradient(120deg, #8b2921, #c44b2c 70%, #d78943);
-  border: 1px solid rgba(255, 218, 161, .6);
+  background: #7e2430;
+  border: 1px solid rgba(255, 218, 161, 0.6);
   box-shadow: $shadow-card;
   color: #fff4df;
 }
@@ -177,7 +218,7 @@ function openSession(s: ChatSession) {
   width: r(34);
   height: r(34);
   border-radius: r(10);
-  background: rgba(255, 232, 192, .2);
+  background: #ffe5bf;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -198,7 +239,7 @@ function openSession(s: ChatSession) {
   display: block;
   margin-top: r(2);
   font-size: r(10.5);
-  color: rgba(255, 242, 218, .8);
+  color: rgba(255, 242, 218, 0.8);
   @include clamp(1);
 }
 
