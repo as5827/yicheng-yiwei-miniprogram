@@ -12,6 +12,7 @@
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import SIcon from '../../components/common/s-icon.vue'
+import SAvatar from '../../components/common/s-avatar.vue'
 import STabBar from '../../components/common/s-tabbar.vue'
 import { listConversations } from '../../services/ai'
 import { listPlaques } from '../../services/plaque'
@@ -26,6 +27,7 @@ const sessions = ref(0)
 const plaques = ref(0)
 
 onShow(async () => {
+  if (!app.profile.nickname) app.loadProfile()
   await userStore.init()
   try {
     sessions.value = (await listConversations()).length
@@ -43,6 +45,14 @@ function go(url: string) {
   uni.navigateTo({ url })
 }
 
+function editProfile() {
+  uni.navigateTo({ url: '/pages-sub/user/profile' })
+}
+
+function openAbout() {
+  uni.navigateTo({ url: '/pages-sub/about/index' })
+}
+
 async function toggleAuth() {
   if (userStore.isGuest) {
     await userStore.signIn()
@@ -53,14 +63,6 @@ async function toggleAuth() {
   }
 }
 
-function about() {
-  uni.showModal({
-    title: '关于一城一味',
-    content: '河南地域文化导览 Demo v0.5.0\n内容仅限河南省，资料经人工审核。',
-    showCancel: false,
-    confirmText: '知道了'
-  })
-}
 </script>
 
 <template>
@@ -79,18 +81,26 @@ function about() {
         :src="userStore.me.avatar"
         mode="aspectFill"
       />
-      <view v-else class="seal">
-        <text class="seal__text">味</text>
-      </view>
+      <SAvatar
+        v-else
+        :char="app.profile.sealChar || '香'"
+        :tone="app.profile.sealTone"
+        :size="44"
+      />
       <view class="profile__body">
-        <text class="profile__name">{{ userStore.me?.nickname ?? '游客' }}</text>
+        <text class="profile__name">{{ app.profile.nickname || userStore.me?.nickname || '游客' }}</text>
         <text class="profile__sub">
           {{ userStore.isGuest ? '游客模式 · 登录后同步收藏与问答' : '已登录 · 记录会跟随账号' }}
         </text>
         <text class="profile__serial">编号 {{ userStore.me?.serial ?? '--' }}</text>
       </view>
-      <view class="profile__btn" @tap="toggleAuth">
-        <text class="profile__btn-text">{{ userStore.isGuest ? '登录' : '退出' }}</text>
+      <view class="profile__actions">
+        <view class="profile__edit" @tap="editProfile">
+          <text class="profile__edit-text">编辑</text>
+        </view>
+        <view class="profile__btn" @tap="toggleAuth">
+          <text class="profile__btn-text">{{ userStore.isGuest ? '登录' : '退出' }}</text>
+        </view>
       </view>
     </view>
 
@@ -146,16 +156,14 @@ function about() {
         <text class="row__label">设置</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
-      <view class="row" @tap="about">
+      <view class="row" @tap="openAbout">
         <view class="row__icon"><SIcon name="info" :size="17" /></view>
         <text class="row__label">关于一城一味</text>
-        <text class="row__hint">v0.5.0</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
     </view>
 
     <view class="foot">
-      <text class="foot__text">一城一味 v0.5.0 · 演示版</text>
       <text class="foot__text">内容仅限河南省 · 资料经人工审核</text>
     </view>
 
@@ -175,29 +183,12 @@ function about() {
 .profile {
   display: flex;
   align-items: center;
-  margin: r(6) $gap-page 0;
+  margin: r(18) $gap-page 0;
   padding: r(14);
   border-radius: $radius-card;
-  background: #871e34;
-  border: 1px solid rgba(255, 219, 162, 0.55);
-  box-shadow: 0 r(8) r(20) rgba(106, 40, 27, 0.2);
-}
-.seal {
-  width: r(44);
-  height: r(44);
-  border-radius: r(10);
-  background: linear-gradient(145deg, #e6b45d, #c78538);
-  border: 1px solid rgba(255, 238, 197, 0.72);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.seal__text {
-  font-family: $serif;
-  font-size: r(24);
-  font-weight: 700;
-  color: #fff8e9;
+  background: $paper-3;
+  border: 1px solid $line;
+  box-shadow: $shadow-card;
 }
 .profile__avatar {
   width: r(44);
@@ -212,37 +203,55 @@ function about() {
   margin-left: r(11);
 }
 .profile__name {
+  display: block;
   font-family: $serif;
   font-size: r(16);
   font-weight: 700;
-  color: #fff2d8;
+  color: $ink;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .profile__sub {
   display: block;
   margin-top: r(2);
   font-size: r(10.5);
-  color: rgba(255, 240, 214, 0.78);
+  color: $ink-2;
 }
 .profile__serial {
   display: inline-block;
   margin-top: r(5);
   padding: r(2) r(7);
   border-radius: r(5);
-  background: rgba(255, 236, 201, 0.15);
+  background: $paper-2;
   font-size: r(10);
   letter-spacing: r(0.4);
-  color: #f5dcaf;
+  color: $ink-3;
+}
+.profile__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.profile__edit {
+  margin-right: r(4);
+  padding: r(6) r(4);
+}
+.profile__edit-text {
+  font-size: r(11.5);
+  font-weight: 600;
+  color: $ink-2;
 }
 .profile__btn {
   flex: none;
   padding: r(6) r(13);
   border-radius: $radius-pill;
-  background: $paper-2;
-  border: 1px solid $paper-2;
+  background: transparent;
+  border: 1px solid $line;
 }
 .profile__btn-text {
   font-size: r(11.5);
-  color: $clay;
+  color: $ink-2;
   font-weight: 600;
 }
 

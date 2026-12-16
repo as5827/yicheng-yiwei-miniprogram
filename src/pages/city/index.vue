@@ -286,13 +286,13 @@ function goCulture() {
   margin: r(20) $gap-page 0;
   padding: r(11);
   border-radius: $radius-pill;
-  border: 1px solid rgba(187, 56, 38, 0.28);
-  background: $clay;
+  border: 1px solid $line;
+  background: $paper-2;
 }
 .enter__text {
   margin-right: r(4);
   font-size: r(12);
-  color: #fff5df;
+  color: $ink;
 }
 
 .foot {

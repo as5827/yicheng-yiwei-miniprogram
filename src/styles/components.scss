@@ -18,15 +18,6 @@
   overflow: visible;
   border-bottom: 1px solid rgba(157, 113, 71, 0.2);
 }
-.head::after {
-  content: '';
-  position: absolute;
-  left: $gap-page;
-  bottom: r(-1);
-  width: r(32);
-  height: r(3);
-  background: $clay;
-}
 .head__inner {
   padding: r(8) $gap-page r(9);
 }

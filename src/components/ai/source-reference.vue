@@ -51,8 +51,8 @@ defineProps<{ sources: Source[] }>()
   width: r(15);
   height: r(15);
   border-radius: r(4);
-  background: $celadon;
-  color: #fff;
+  background: $paper-3;
+  color: $ink-2;
   font-size: r(9.5);
   text-align: center;
   line-height: r(15);
