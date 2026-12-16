@@ -19,7 +19,8 @@ export class DatabaseService implements OnModuleDestroy {
   private closed = false
 
   constructor() {
-    const raw = process.env.DB_PATH?.trim() || path.resolve(__dirname, '..', 'data', 'ycyw.sqlite')
+    // __dirname 在编译后是 server/dist/database，需要回退两级到 server 根目录
+    const raw = process.env.DB_PATH?.trim() || path.resolve(__dirname, '..', '..', 'data', 'ycyw.sqlite')
     const file = raw === ':memory:' ? ':memory:' : path.resolve(raw)
     if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true })
 

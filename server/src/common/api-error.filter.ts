@@ -80,7 +80,7 @@ function codeForHttpStatus(status: number): number {
     case HttpStatus.TOO_MANY_REQUESTS:
       return ERR.RATE_LIMITED
     case HttpStatus.SERVICE_UNAVAILABLE:
-      return ERR.AI_DEGRADED
+      return ERR.SERVICE_UNAVAILABLE
     case HttpStatus.BAD_REQUEST:
     case HttpStatus.UNPROCESSABLE_ENTITY:
       return ERR.INVALID

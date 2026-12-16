@@ -1,4 +1,4 @@
-import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common'
+import { Injectable, Logger } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { createHash } from 'node:crypto'
 import { ApiError, ERR } from '../common/api-error'
@@ -258,6 +258,6 @@ export class AuthService {
       if (!this.serialTaken(serial)) return serial
       next += 1
     }
-    throw new ServiceUnavailableException('香友编号已用尽')
+    throw new ApiError(ERR.SERVICE_UNAVAILABLE, '香友编号已用尽')
   }
 }
