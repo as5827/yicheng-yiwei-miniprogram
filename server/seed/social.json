@@ -1,0 +1,323 @@
+{
+  "users": [
+    {
+      "id": "u_100000",
+      "nickname": "白龙吟",
+      "serial": "YC-100000",
+      "cityName": "郑州",
+      "seal": "白",
+      "isGuest": false
+    },
+    {
+      "id": "u_100001",
+      "nickname": "林知味",
+      "serial": "YC-100001",
+      "cityName": "开封",
+      "seal": "林",
+      "isGuest": false
+    },
+    {
+      "id": "u_100002",
+      "nickname": "苏砚秋",
+      "serial": "YC-100002",
+      "cityName": "洛阳",
+      "seal": "苏",
+      "isGuest": false
+    },
+    {
+      "id": "u_100003",
+      "nickname": "陈香渡",
+      "serial": "YC-100003",
+      "cityName": "安阳",
+      "seal": "陈",
+      "isGuest": false
+    },
+    {
+      "id": "u_100004",
+      "nickname": "河洛生",
+      "serial": "YC-100004",
+      "cityName": "南阳",
+      "seal": "洛",
+      "isGuest": false
+    },
+    {
+      "id": "u_100005",
+      "nickname": "郑小满",
+      "serial": "YC-100005",
+      "cityName": "郑州",
+      "seal": "满",
+      "isGuest": false
+    }
+  ],
+  "friends": [
+    {
+      "userId": "u_100000",
+      "friendId": "u_100001",
+      "daysAgo": 9
+    },
+    {
+      "userId": "u_100000",
+      "friendId": "u_100002",
+      "daysAgo": 7
+    },
+    {
+      "userId": "u_100000",
+      "friendId": "u_100003",
+      "daysAgo": 5
+    },
+    {
+      "userId": "u_100000",
+      "friendId": "u_100004",
+      "daysAgo": 3
+    },
+    {
+      "userId": "u_100000",
+      "friendId": "u_100005",
+      "daysAgo": 1
+    },
+    {
+      "userId": "u_100001",
+      "friendId": "u_100000",
+      "daysAgo": 9
+    },
+    {
+      "userId": "u_100002",
+      "friendId": "u_100000",
+      "daysAgo": 7
+    },
+    {
+      "userId": "u_100003",
+      "friendId": "u_100000",
+      "daysAgo": 5
+    },
+    {
+      "userId": "u_100004",
+      "friendId": "u_100000",
+      "daysAgo": 3
+    },
+    {
+      "userId": "u_100005",
+      "friendId": "u_100000",
+      "daysAgo": 1
+    }
+  ],
+  "requests": [
+    {
+      "id": "fr_seed_in_1",
+      "fromId": "u_100003",
+      "fromName": "陈香渡",
+      "fromSerial": "YC-100003",
+      "toId": "u_100000",
+      "toName": "白龙吟",
+      "toSerial": "YC-100000",
+      "note": "在安阳的香模作坊见过，加个香友",
+      "status": "accepted",
+      "createdDaysAgo": 6,
+      "handledDaysAgo": 5
+    },
+    {
+      "id": "fr_seed_out_1",
+      "fromId": "u_100000",
+      "fromName": "白龙吟",
+      "fromSerial": "YC-100000",
+      "toId": "u_100005",
+      "toName": "郑小满",
+      "toSerial": "YC-100005",
+      "note": "下次去郑州一起看看新到的香牌",
+      "status": "accepted",
+      "createdDaysAgo": 2,
+      "handledDaysAgo": 1
+    }
+  ],
+  "rooms": [
+    {
+      "id": "single_u_100000_u_100001",
+      "type": "single",
+      "name": "",
+      "memberIds": [
+        "u_100000",
+        "u_100001"
+      ],
+      "ownerId": "",
+      "messages": [
+        {
+          "seq": 1,
+          "senderId": "u_100001",
+          "senderName": "林知味",
+          "text": "知味，开封这边到了一批牡丹纹的香牌，压模比上一批细。",
+          "minutesAgo": 150
+        },
+        {
+          "seq": 2,
+          "senderId": "u_100000",
+          "senderName": "白龙吟",
+          "text": "正好周六过去，上午能到。",
+          "minutesAgo": 146
+        },
+        {
+          "seq": 3,
+          "senderId": "u_100001",
+          "senderName": "林知味",
+          "text": "那我把上午的体验课给你留个位置，九点半开始。",
+          "minutesAgo": 132
+        },
+        {
+          "seq": 4,
+          "senderId": "u_100001",
+          "senderName": "林知味",
+          "text": "记得带上你的牌，现场能对着讲纹样。",
+          "minutesAgo": 40
+        }
+      ],
+      "readSeq": {
+        "u_100000": 2,
+        "u_100001": 4
+      }
+    },
+    {
+      "id": "single_u_100000_u_100002",
+      "type": "single",
+      "name": "",
+      "memberIds": [
+        "u_100000",
+        "u_100002"
+      ],
+      "ownerId": "",
+      "messages": [
+        {
+          "seq": 1,
+          "senderId": "u_100002",
+          "senderName": "苏砚秋",
+          "text": "白老师，洛阳新到一批牡丹纹香牌，釉色比上一批稳。",
+          "minutesAgo": 120
+        },
+        {
+          "seq": 2,
+          "senderId": "u_100000",
+          "senderName": "白龙吟",
+          "text": "周六过去看，顺便把上次的模还你。",
+          "minutesAgo": 110
+        },
+        {
+          "seq": 3,
+          "senderId": "u_100002",
+          "senderName": "苏砚秋",
+          "text": "那我给你留个体验课的位置。",
+          "minutesAgo": 75
+        }
+      ],
+      "readSeq": {
+        "u_100000": 2,
+        "u_100002": 3
+      }
+    },
+    {
+      "id": "group_seed_wenyang",
+      "type": "group",
+      "name": "香牌纹样考",
+      "memberIds": [
+        "u_100000",
+        "u_100001",
+        "u_100002",
+        "u_100003"
+      ],
+      "ownerId": "u_100000",
+      "messages": [
+        {
+          "seq": 1,
+          "senderId": "u_100003",
+          "senderName": "陈香渡",
+          "text": "安阳这边翻出一批老香模，纹样是缠枝莲，线条比新模深。",
+          "minutesAgo": 300
+        },
+        {
+          "seq": 2,
+          "senderId": "u_100001",
+          "senderName": "林知味",
+          "text": "缠枝莲在开封的宋式器物上也常见，可以放在一起对照。",
+          "minutesAgo": 280
+        },
+        {
+          "seq": 3,
+          "senderId": "u_100002",
+          "senderName": "苏砚秋",
+          "text": "洛阳的唐三彩里也有类似的缠枝，不过线条更粗。",
+          "minutesAgo": 240
+        },
+        {
+          "seq": 4,
+          "senderId": "u_100000",
+          "senderName": "白龙吟",
+          "text": "那我整理一张纹样对照表，群里一起校对。",
+          "minutesAgo": 210
+        },
+        {
+          "seq": 5,
+          "senderId": "u_100003",
+          "senderName": "陈香渡",
+          "text": "我把安阳那批模的照片拍了拍，晚点传你。",
+          "minutesAgo": 150
+        },
+        {
+          "seq": 6,
+          "senderId": "u_100001",
+          "senderName": "林知味",
+          "text": "对照表里记得标上模的年份，不然容易混。",
+          "minutesAgo": 90
+        },
+        {
+          "seq": 7,
+          "senderId": "u_100002",
+          "senderName": "苏砚秋",
+          "text": "下周郑州的分享会，我把洛阳那几块也带上。",
+          "minutesAgo": 40
+        },
+        {
+          "seq": 8,
+          "senderId": "u_100003",
+          "senderName": "陈香渡",
+          "text": "好，我提前一天到，先去仓库挑模。",
+          "minutesAgo": 15
+        }
+      ],
+      "readSeq": {
+        "u_100000": 6,
+        "u_100001": 8,
+        "u_100002": 8,
+        "u_100003": 8
+      }
+    },
+    {
+      "id": "group_seed_anyang",
+      "type": "group",
+      "name": "安阳香事",
+      "memberIds": [
+        "u_100000",
+        "u_100003",
+        "u_100004"
+      ],
+      "ownerId": "u_100003",
+      "messages": [
+        {
+          "seq": 1,
+          "senderId": "u_100003",
+          "senderName": "陈香渡",
+          "text": "这个小群先建着，专门聊安阳的香牌和老模。",
+          "minutesAgo": 180
+        },
+        {
+          "seq": 2,
+          "senderId": "u_100000",
+          "senderName": "白龙吟",
+          "text": "收到，下次去安阳提前在群里说一声。",
+          "minutesAgo": 130
+        }
+      ],
+      "readSeq": {
+        "u_100000": 2,
+        "u_100003": 2,
+        "u_100004": 2
+      }
+    }
+  ]
+}
