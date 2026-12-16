@@ -90,12 +90,20 @@
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
         {
+          "path": "user/profile",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
           "path": "user/collections",
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
         {
           "path": "user/history",
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "about/index",
+          "style": { "navigationBarTitleText": "关于", "backgroundColor": "#fff9ef" }
         },
         {
           "path": "friend/search",

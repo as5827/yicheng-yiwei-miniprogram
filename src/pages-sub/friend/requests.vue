@@ -3,12 +3,13 @@
  * 香友。
  *
  * 三个 tab：香友（已通过的好友，点开就是单聊）、收到的、我发出的。
- * 好友列表不单独开页，和申请放在一起，社群页的「香友」入口点进来就是这里。
+ * 好友列表不单独开页，和申请放在一起，消息页的「香友」入口点进来就是这里。
  */
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
+import SAvatar from '../../components/common/s-avatar.vue'
 import SEmpty from '../../components/common/s-empty.vue'
 import { handleRequest, listFriends, listRequests, removeFriend } from '../../services/friend'
 import { openSingleRoom } from '../../services/chat'
@@ -161,9 +162,7 @@ function goSearch() {
             @tap="openChat(f)"
             @longpress="confirmRemove(f)"
           >
-            <view class="seal">
-              <text class="seal__text">{{ f.seal }}</text>
-            </view>
+            <SAvatar :char="f.seal" tone="clay" :size="38" />
             <view class="row__body">
               <text class="row__title">{{ f.name }}</text>
               <text class="row__sub">{{ f.serial }} · {{ f.cityName }}</text>
@@ -179,9 +178,7 @@ function goSearch() {
         <view v-else class="list">
           <view v-for="r in incoming" :key="r.id" class="req">
             <view class="req__top">
-              <view class="seal seal--sm">
-                <text class="seal__text">{{ r.fromName.slice(0, 1) }}</text>
-              </view>
+              <SAvatar :char="r.fromName.slice(0, 1)" tone="clay" :size="32" />
               <view class="row__body">
                 <text class="row__title">{{ r.fromName }}</text>
                 <text class="row__sub">{{ r.fromSerial }} · {{ chatListTime(r.createdAt) }}</text>
@@ -209,9 +206,7 @@ function goSearch() {
         <view v-else class="list">
           <view v-for="r in outgoing" :key="r.id" class="req">
             <view class="req__top">
-              <view class="seal seal--sm">
-                <text class="seal__text">{{ r.toName.slice(0, 1) }}</text>
-              </view>
+              <SAvatar :char="r.toName.slice(0, 1)" tone="clay" :size="32" />
               <view class="row__body">
                 <text class="row__title">{{ r.toName }}</text>
                 <text class="row__sub">{{ r.toSerial }} · {{ chatListTime(r.createdAt) }}</text>
@@ -307,30 +302,6 @@ function goSearch() {
 }
 .row:last-child {
   border-bottom: none;
-}
-.seal {
-  width: r(38);
-  height: r(38);
-  border-radius: r(10);
-  background: $clay;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.seal--sm {
-  width: r(32);
-  height: r(32);
-  border-radius: r(9);
-}
-.seal__text {
-  font-family: $serif;
-  font-size: r(17);
-  font-weight: 700;
-  color: $ink-inverse;
-}
-.seal--sm .seal__text {
-  font-size: r(14);
 }
 .row__body {
   flex: 1;

@@ -38,8 +38,8 @@ function navigate(key: string, path: string, current: string) {
       @tap="navigate(t.key, t.path, current)"
     >
       <view v-if="t.key !== 'ask'" class="tab__dot" />
-      <view class="orb" v-if="t.key === 'ask'"><text>问</text></view>
-      <SIcon v-else :name="t.icon" :size="23" :active="current === t.key" />
+      <view v-if="t.key === 'ask'" class="orb"><text>问</text></view>
+      <SIcon v-if="t.key !== 'ask'" :name="t.icon" :size="23" :active="current === t.key" />
       <text class="tab__label">{{ t.label }}</text>
     </view>
   </view>

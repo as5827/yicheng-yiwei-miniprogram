@@ -1,32 +1,70 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { atlas } from '../../services/atlas'
+import { useCityStore } from '../../stores/city'
+
+const cityStore = useCityStore()
+
+interface Pick {
+  folio: (typeof atlas)[number]
+  index: number
+}
+
+/** 当前城市优先，再补开封、洛阳、郑州；不足三个按 atlas 顺序兜底 */
+const picks = computed<Pick[]>(() => {
+  const names = [cityStore.current.name, '开封', '洛阳', '郑州']
+  const result: Pick[] = []
+  const seen = new Set<string>()
+  const add = (name: string) => {
+    if (seen.has(name)) return
+    const index = atlas.findIndex((f) => f.name === name)
+    if (index === -1) return
+    seen.add(name)
+    result.push({ folio: atlas[index], index })
+  }
+  for (const name of names) {
+    if (result.length === 3) break
+    add(name)
+  }
+  for (let i = 0; i < atlas.length && result.length < 3; i++) {
+    add(atlas[i].name)
+  }
+  return result
+})
+
 function open(index: number) {
   uni.navigateTo({ url: '/pages-sub/city/atlas?index=' + index })
 }
 </script>
 <template>
   <view class="folio">
-    <view class="heading" @tap="open(0)"
-      ><text class="title">河南十八城</text><text class="link">翻开图鉴　→</text></view
-    >
-    <scroll-view scroll-x :show-scrollbar="false" class="strip">
-      <view class="row">
-        <view class="print" v-for="(city, i) in atlas.slice(0, 5)" :key="city.name" @tap="open(i)">
-          <view class="window" :style="{ backgroundColor: city.color }">
-            <image class="art" :src="'/static/scent/' + city.art + '.jpg'" mode="aspectFill" />
-          </view>
-          <text class="name">{{ city.name }}</text><text class="motif">{{ city.symbol }}</text>
+    <view class="heading"><text class="title">河南十八城</text></view>
+    <view class="row">
+      <view
+        class="card"
+        v-for="p in picks"
+        :key="p.folio.name"
+        @tap="open(p.index)"
+      >
+        <view class="window" :style="{ backgroundColor: p.folio.color }">
+          <image class="art" :src="'/static/scent/' + p.folio.art + '.jpg'" mode="aspectFill" />
         </view>
+        <text class="name">{{ p.folio.name }}</text>
+        <text class="motif">{{ p.folio.symbol }}</text>
       </view>
-    </scroll-view>
+      <view class="card" @tap="open(0)">
+        <view class="window window--more"><text class="more-mark">十八</text></view>
+        <text class="name">更多</text>
+        <text class="motif">全图鉴</text>
+      </view>
+    </view>
   </view>
 </template>
 <style lang="scss" scoped>
 .heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: r(19) $gap-page r(13);
+  padding: r(18) $gap-page r(13);
 }
 .title {
   font-family: $serif;
@@ -34,21 +72,14 @@ function open(index: number) {
   font-size: r(21);
   font-weight: 700;
 }
-.link {
-  color: $clay;
-  font-size: r(12);
-  font-weight: 600;
-}
-.strip {
-  white-space: nowrap;
-}
 .row {
-  display: inline-flex;
-  padding: 0 r(13);
+  display: flex;
+  gap: r(10);
+  padding: 0 $gap-page;
 }
-.print {
-  margin: 0 r(5.5);
-  width: r(80);
+.card {
+  flex: 1;
+  min-width: 0;
   text-align: center;
 }
 .window {
@@ -56,6 +87,50 @@ function open(index: number) {
   overflow: hidden;
   border-radius: r(48) r(48) r(6) r(6);
   height: r(88);
+}
+.window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 249, 239, 0.62);
+  pointer-events: none;
+}
+.window--more {
+  background: $paper-3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.window--more::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.12;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba($ink, 0.9) 1px, transparent 1px),
+    linear-gradient(90deg, rgba($ink, 0.9) 1px, transparent 1px),
+    linear-gradient(rgba($ink, 0.9) 1px, transparent 1px),
+    linear-gradient(90deg, rgba($ink, 0.9) 1px, transparent 1px);
+  background-size:
+    r(8) r(8),
+    r(8) r(8),
+    r(16) r(16),
+    r(16) r(16);
+  background-position:
+    0 0,
+    0 0,
+    r(4) r(4),
+    r(4) r(4);
+}
+.more-mark {
+  position: relative;
+  z-index: 2;
+  font-family: $serif;
+  font-size: r(20);
+  letter-spacing: r(1);
+  color: $ink-2;
 }
 .art {
   width: 100%;
@@ -70,10 +145,12 @@ function open(index: number) {
   display: block;
   margin-top: r(5);
   letter-spacing: r(1);
+  white-space: nowrap;
 }
 .motif {
   color: $ink-2;
   font-size: r(11);
   display: block;
+  white-space: nowrap;
 }
 </style>

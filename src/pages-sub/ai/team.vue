@@ -262,7 +262,8 @@ function goPlaques() {
 }
 .bubble--user {
   border-radius: r(12) 0 r(12) r(12);
-  background: $clay;
+  background: $clay-soft;
+  border: 1px solid rgba(173, 35, 53, 0.18);
 }
 .bubble__text {
   display: block;
@@ -271,7 +272,7 @@ function goPlaques() {
   color: $ink;
 }
 .bubble--user .bubble__text {
-  color: $ink-inverse;
+  color: $ink;
 }
 .bubble__time {
   display: block;
@@ -280,7 +281,7 @@ function goPlaques() {
   color: $ink-3;
 }
 .bubble--user .bubble__time {
-  color: rgba(255, 255, 255, 0.72);
+  color: $ink-3;
   text-align: right;
 }
 

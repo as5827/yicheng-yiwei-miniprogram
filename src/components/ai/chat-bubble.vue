@@ -86,8 +86,8 @@ function rate(rating: FeedbackRating) {
   border: 1px solid $line;
 }
 .bubble.user {
-  background: $clay;
-  border-color: $clay;
+  background: $clay-soft;
+  border-color: rgba(173, 35, 53, 0.18);
   border-top-right-radius: r(4);
 }
 .bubble__text {
@@ -98,7 +98,7 @@ function rate(rating: FeedbackRating) {
   word-break: break-word;
 }
 .bubble.user .bubble__text {
-  color: $ink-inverse;
+  color: $ink;
 }
 .bubble.state-offscope,
 .bubble.state-low {

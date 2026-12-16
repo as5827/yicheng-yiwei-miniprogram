@@ -177,7 +177,7 @@ function goSelect() {
   uni.navigateTo({ url: '/pages/city/select' })
 }
 
-/** 从社群页或香牌详情进来是二级页，自己画一个返回键 */
+/** 从香友页或香牌详情进来是二级页，自己画一个返回键 */
 function goBack() {
   const pages = getCurrentPages()
   if (pages.length > 1) uni.navigateBack()
@@ -328,18 +328,18 @@ watch(
   margin: r(12) $gap-page r(8);
   padding: r(7) r(10);
   border-radius: r(9);
-  background: #e0ead7;
-  border: 1px solid #c6d3b8;
+  background: $paper-4;
+  border: 1px solid $line;
 }
 .scope__text {
   flex: 1;
   margin-left: r(5);
   font-size: r(10.5);
-  color: #46625e;
+  color: $ink-2;
 }
 .scope__switch {
   font-size: r(10.5);
-  color: $celadon;
+  color: $ink-2;
   text-decoration: underline;
 }
 

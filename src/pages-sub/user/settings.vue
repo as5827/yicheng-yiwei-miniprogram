@@ -2,7 +2,7 @@
 /**
  * 设置。
  *
- * 分四块：城市偏好、账号、本地记录、关于。
+ * 分四块：城市偏好、演示身份、本地记录、关于。
  *
  * 城市这块只放「和定位有关」的操作，选城本身仍在 city/select 页：
  * 城市列表拉取、定位状态提示只写一份。
@@ -11,7 +11,6 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
-import { chooseImage } from '../../platform/media'
 import { openLocationSettings } from '../../platform/location'
 import { USE_MOCK } from '../../services/config'
 import { DEMO_USERS, findDemoUser } from '../../services/demo-users'
@@ -60,27 +59,6 @@ function goSelect() {
 function resetCity() {
   cityStore.resetSelection()
   toast('已恢复默认城市')
-}
-
-async function changeAvatar() {
-  const paths = await chooseImage(1)
-  if (!paths.length) return
-  try {
-    await userStore.updateProfile({ avatar: paths[0] })
-    toast('头像已更新')
-  } catch (e) {
-    toast(errorText(e, '头像更新失败'))
-  }
-}
-
-async function toggleAuth() {
-  if (userStore.isGuest) {
-    await userStore.signIn()
-    toast(userStore.isGuest ? '当前环境不支持登录，仍是游客' : '已登录')
-  } else {
-    await userStore.signOut()
-    toast('已退出登录')
-  }
 }
 
 function clearRecords() {
@@ -141,33 +119,6 @@ function about() {
       <view class="row" @tap="resetCity">
         <text class="row__label">恢复默认城市</text>
         <text class="row__value">定位会重新生效</text>
-      </view>
-    </view>
-
-    <!-- 账号 -->
-    <view class="sec">
-      <text class="sec__title">账号</text>
-    </view>
-    <view class="list">
-      <view class="row" @tap="changeAvatar">
-        <text class="row__label">头像</text>
-        <image
-          v-if="userStore.me?.avatar"
-          class="row__avatar"
-          :src="userStore.me.avatar"
-          mode="aspectFill"
-        />
-        <text v-else class="row__value">未设置</text>
-        <SIcon name="chevron-right" :size="14" />
-      </view>
-      <view class="row">
-        <text class="row__label">香友编号</text>
-        <text class="row__value">{{ userStore.me?.serial ?? '--' }}</text>
-      </view>
-      <view class="row" @tap="toggleAuth">
-        <text class="row__label">{{ userStore.isGuest ? '登录' : '退出登录' }}</text>
-        <text class="row__value">{{ userStore.me?.nickname ?? '游客' }}</text>
-        <SIcon name="chevron-right" :size="14" />
       </view>
     </view>
 
@@ -281,14 +232,6 @@ function about() {
   font-weight: 700;
   color: $ink-inverse;
 }
-.row__avatar {
-  width: r(30);
-  height: r(30);
-  border-radius: r(8);
-  margin-right: r(6);
-  background: $paper-3;
-}
-
 .foot {
   padding: r(20) $gap-page 0;
   display: flex;

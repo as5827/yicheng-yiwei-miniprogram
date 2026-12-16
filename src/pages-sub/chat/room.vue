@@ -9,6 +9,7 @@ import { computed, nextTick, ref } from 'vue'
 import { onLoad, onShow, onUnload } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
+import SAvatar from '../../components/common/s-avatar.vue'
 import { getRoom, listMembers, listMessages, markRead, sendMessage } from '../../services/chat'
 import type { Friend, Message, Room } from '../../services/types'
 import { useUserStore } from '../../stores/user'
@@ -258,9 +259,7 @@ onUnload(() => {
     <view v-if="profileOpen" class="mask" @tap="profileOpen = false">
       <view class="sheet" @tap.stop>
         <view class="sheet__head">
-          <view class="seal">
-            <text class="seal__text">{{ other?.seal ?? '香' }}</text>
-          </view>
+          <SAvatar :char="other?.seal ?? '香'" tone="clay" :size="44" />
           <view class="sheet__body">
             <text class="sheet__name">{{ other?.name ?? title }}</text>
             <text class="sheet__meta">{{ other?.serial ?? '' }} · {{ other?.cityName ?? '河南' }}</text>
@@ -334,7 +333,7 @@ onUnload(() => {
 }
 .bubble {
   max-width: 78%;
-  padding: r(9) r(12);
+  padding: r(7) r(10);
 }
 .bubble--peer {
   border-radius: 0 r(12) r(12) r(12);
@@ -343,16 +342,17 @@ onUnload(() => {
 }
 .bubble--mine {
   border-radius: r(12) 0 r(12) r(12);
-  background: $clay;
+  background: $clay-soft;
+  border: 1px solid rgba(173, 35, 53, 0.18);
 }
 .bubble__text {
   font-size: r(12.5);
-  line-height: 1.75;
+  line-height: 1.6;
   color: $ink;
   word-break: break-all;
 }
 .bubble--mine .bubble__text {
-  color: $ink-inverse;
+  color: $ink;
 }
 .msg__time {
   margin-top: r(4);
@@ -430,22 +430,6 @@ onUnload(() => {
 .sheet__head {
   display: flex;
   align-items: center;
-}
-.seal {
-  width: r(44);
-  height: r(44);
-  border-radius: r(11);
-  background: $clay;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.seal__text {
-  font-family: $serif;
-  font-size: r(20);
-  font-weight: 700;
-  color: $ink-inverse;
 }
 .sheet__body {
   flex: 1;

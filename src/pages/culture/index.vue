@@ -105,7 +105,9 @@ function goSelect() {
 }
 
 const month = new Date().getMonth()
-const season = ['冬藏', '春生', '夏长', '秋收'][Math.floor(((month + 1) % 12) / 3)]
+const seasonIdx = Math.floor(((month + 1) % 12) / 3)
+const season = ['winter', 'spring', 'summer', 'autumn'][seasonIdx]
+const seasonLabel = ['冬藏', '春生', '夏长', '秋收'][seasonIdx]
 function go(url: string) {
   uni.navigateTo({ url })
 }
@@ -132,7 +134,7 @@ function showStory() {
       <view class="copy">
         <view class="kicker"
           ><view class="rule" /><text
-            >{{ season }}选香　·　{{ spotlight?.cityName || '驻马店' }}</text
+            >{{ seasonLabel }}选香　·　{{ spotlight?.cityName || '驻马店' }}</text
           ></view
         >
         <text class="headline">{{ spotlight?.name || '梁祝化蝶' }}</text>
@@ -282,13 +284,13 @@ function showStory() {
   background: #ac6f54;
   color: #fff4de;
 }
-.season-春生 .kicker {
+.season-spring .kicker {
   color: #ffd7de;
 }
-.season-夏长 .kicker {
+.season-summer .kicker {
   color: #c9ffe7;
 }
-.season-秋收 .kicker {
+.season-autumn .kicker {
   color: #ffe189;
 }
 .cover__photo {
