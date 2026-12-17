@@ -16,6 +16,7 @@ import SIcon from '../../components/common/s-icon.vue'
 import ChatBubble from '../../components/ai/chat-bubble.vue'
 import { chat, getConversation, saveConversation, submitFeedback } from '../../services/ai'
 import type { ChatMessageRecord, FeedbackRating } from '../../services/types'
+import { atlas } from '../../services/atlas'
 import { storage } from '../../platform/storage'
 import { useAppStore } from '../../stores/app'
 import { useCityStore } from '../../stores/city'
@@ -43,14 +44,24 @@ const nextKey = () => `m_${Date.now()}_${++seq}`
 
 const canSend = computed(() => draft.value.trim().length > 0)
 
-const suggestions = [
-  '梁祝香牌为什么用蝴蝶兰？',
-  '香牌怎么做？',
-  '如何养护香牌？',
-  '豫剧二八板是什么？',
-  '汝瓷为什么传世少？',
-  '嵖岈山的石头怎么形成的'
-]
+const capabilities = ['香牌寓意', '城市典故', '香材知识', '香牌养护']
+
+/** 欢迎页不展示这条占位气泡文案，改用独立欢迎区渲染 */
+const visibleMessages = computed(() => messages.value.filter((m) => !m.welcome))
+
+/** 推荐问题跟着当前城市走：两条城市相关，两条通用手艺与养护 */
+const suggestions = computed(() => {
+  const city = cityStore.current.name
+  const folio = atlas.find((a) => a.name === city)
+  const symbol = folio?.symbol ?? '香牌纹样'
+  const formula = folio?.formula
+  return [
+    `${city}的${symbol}有什么故事？`,
+    formula?.material ? `${city}香牌为什么用${formula.material}？` : `${city}香牌是什么香？`,
+    '香牌怎么养护？',
+    '耿氏制香是怎么做的？'
+  ]
+})
 
 /** 香牌详情页带 cityId 进来，把检索范围切到那块牌对应的城市 */
 let pendingCityId: number | null = null
@@ -173,6 +184,15 @@ function goHistory() {
   uni.navigateTo({ url: '/pages-sub/ai/history' })
 }
 
+function goExplore(kind: 'city' | 'plaque') {
+  if (kind === 'plaque') {
+    uni.navigateTo({ url: '/pages-sub/plaque/list' })
+    return
+  }
+  const idx = atlas.findIndex((a) => a.name === cityStore.current.name)
+  uni.navigateTo({ url: `/pages-sub/city/atlas?index=${idx >= 0 ? idx : 0}` })
+}
+
 function goSelect() {
   uni.navigateTo({ url: '/pages/city/select' })
 }
@@ -219,13 +239,40 @@ watch(
 
     <scroll-view class="thread" scroll-y :scroll-top="scrollTop" :scroll-with-animation="true">
       <view class="thread__inner">
-        <view v-if="messages.length === 1" class="welcome"
-          ><image class="wing" src="/static/scent/butterfly.jpg" mode="aspectFill" /><text
-            class="ask-title"
-            >一牌一故事</text
-          ></view
-        >
-        <ChatBubble v-for="m in messages" :key="m.key" :message="m" @feedback="rate" />
+        <view v-if="messages.length === 1" class="welcome">
+          <view class="welcome__brand">
+            <image class="wing" src="/static/scent/butterfly.jpg" mode="aspectFill" />
+            <view class="welcome__intro">
+              <text class="welcome__eyebrow">牌牌 · 河南文化 AI 助手</text>
+              <text class="ask-title">一牌一故事</text>
+            </view>
+          </view>
+          <text class="welcome__desc">{{ WELCOME }}</text>
+          <text class="welcome__caps">{{ capabilities.join(' · ') }}</text>
+        </view>
+
+        <view v-if="messages.length === 1" class="guide">
+          <view class="guide__head">
+            <text class="guide__title">猜你想问</text>
+            <text class="guide__city">{{ cityStore.current.name }}</text>
+          </view>
+          <view class="guide__list">
+            <view v-for="(s, idx) in suggestions" :key="s" class="guide__item" @tap="sendSuggestion(s)">
+              <text class="guide__idx">0{{ idx + 1 }}</text>
+              <text class="guide__text">{{ s }}</text>
+              <SIcon name="chevron-right" :size="12" />
+            </view>
+          </view>
+        </view>
+
+        <ChatBubble
+          v-for="(m, idx) in visibleMessages"
+          :key="m.key"
+          :message="m"
+          :last="idx === visibleMessages.length - 1 && !sending"
+          @feedback="rate"
+          @explore="goExplore"
+        />
 
         <view v-if="sending" class="msg ai">
           <view class="avatar">
@@ -242,7 +289,7 @@ watch(
       </view>
     </scroll-view>
 
-    <scroll-view class="sugs" scroll-x :show-scrollbar="false">
+    <scroll-view v-if="messages.length > 1" class="sugs" scroll-x :show-scrollbar="false">
       <view class="sugs__row">
         <text class="sugs__label">试试这样问</text>
         <view v-for="s in suggestions" :key="s" class="sug" @tap="sendSuggestion(s)">
@@ -305,21 +352,103 @@ watch(
 }
 
 .welcome {
-  text-align: center;
-  margin: r(20) 0;
+  margin: r(10) 0 r(18);
+  padding: r(16) r(15) r(14);
+  border-radius: $radius-card;
+  background: $paper-2;
+  border: 1px solid $line;
+}
+.welcome__brand {
+  display: flex;
+  align-items: center;
 }
 .wing {
-  width: r(113);
-  height: r(105);
+  width: r(58);
+  height: r(58);
   border-radius: 50%;
+  flex: none;
   mix-blend-mode: multiply;
+}
+.welcome__intro {
+  flex: 1;
+  min-width: 0;
+  margin-left: r(12);
+}
+.welcome__eyebrow {
+  display: block;
+  font-size: $fs-caption;
+  letter-spacing: r(0.6);
+  color: $ink-3;
 }
 .ask-title {
   display: block;
-  font-family: $brush;
+  margin-top: r(2);
+  font-family: $serif;
   font-weight: bold;
-  font-size: r(23);
+  font-size: r(21);
   color: $clay;
+  letter-spacing: r(1);
+}
+.welcome__desc {
+  display: block;
+  margin-top: r(11);
+  font-size: $fs-body;
+  line-height: 1.8;
+  color: $ink-2;
+}
+.welcome__caps {
+  display: block;
+  margin-top: r(10);
+  padding-top: r(9);
+  border-top: 1px solid $line-2;
+  font-size: $fs-caption;
+  letter-spacing: r(0.4);
+  color: $ink-3;
+}
+
+.guide {
+  margin-bottom: r(6);
+}
+.guide__head {
+  display: flex;
+  align-items: center;
+  margin-bottom: r(8);
+}
+.guide__title {
+  font-family: $serif;
+  font-size: r(14);
+  color: $ink;
+  letter-spacing: r(1);
+}
+.guide__city {
+  margin-left: r(8);
+  padding-left: r(8);
+  border-left: 1px solid $line;
+  font-size: $fs-meta;
+  color: $ink-3;
+}
+.guide__list {
+  border-top: 1px solid $line-2;
+}
+.guide__item {
+  display: flex;
+  align-items: center;
+  padding: r(12) 0;
+  border-bottom: 1px solid $line-2;
+}
+.guide__idx {
+  width: r(24);
+  flex: none;
+  font-family: $serif;
+  font-size: r(11);
+  color: $clay;
+}
+.guide__text {
+  flex: 1;
+  min-width: 0;
+  font-size: $fs-body;
+  line-height: 1.5;
+  color: $ink;
 }
 .scope {
   flex: none;

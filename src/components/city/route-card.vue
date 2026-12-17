@@ -29,7 +29,7 @@ const emit = defineEmits<{ (e: 'open', id: string): void }>()
 
 <style lang="scss" scoped>
 .rt {
-  padding: r(13) r(13);
+  padding: r(14) r(13);
   border-bottom: 1px solid $line-2;
 }
 .rt:last-child {
@@ -45,26 +45,27 @@ const emit = defineEmits<{ (e: 'open', id: string): void }>()
 }
 .rt__title {
   font-family: $serif;
-  font-size: r(14.5);
-  font-weight: 600;
+  font-size: r(15);
+  font-weight: 700;
+  line-height: 1.4;
   color: $ink;
   @include clamp(1);
 }
 .rt__meta {
   display: block;
-  margin-top: r(3);
-  font-size: r(10.5);
+  margin-top: r(4);
+  font-size: $fs-meta;
   color: $ink-3;
 }
 .rt__stops {
-  margin-top: r(7);
-  padding: r(7) r(9);
+  margin-top: r(8);
+  padding: r(8) r(10);
   border-radius: r(8);
   background: $paper-4;
 }
 .rt__stop {
-  font-size: r(10.5);
-  line-height: 1.6;
+  font-size: $fs-meta;
+  line-height: 1.65;
   color: $ink-2;
 }
 </style>

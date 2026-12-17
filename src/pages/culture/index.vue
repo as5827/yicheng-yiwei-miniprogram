@@ -55,6 +55,14 @@ const locateHint = computed(() => {
   return ''
 })
 
+/** 首页主视觉只用香牌真实 story / note 的第一句，不虚构文案 */
+const coverMeaning = computed(() => {
+  const story = spotlight.value?.story ?? ''
+  const first = story.split('。')[0]?.trim()
+  if (first) return first + '。'
+  return spotlight.value?.note ?? ''
+})
+
 let request = 0
 async function load() {
   const serial = ++request
@@ -131,14 +139,21 @@ function showStory() {
         mode="aspectFill"
       />
       <view class="shade" />
+      <view v-if="spotlight" class="cover__stamp">
+        <text class="cover__stamp-text">{{ spotlight.cityName.slice(0, 1) }}</text>
+      </view>
       <view class="copy">
         <view class="kicker"
-          ><view class="rule" /><text
-            >{{ seasonLabel }}选香　·　{{ spotlight?.cityName || '驻马店' }}</text
-          ></view
+          ><view class="rule" /><text>{{ seasonLabel }}选香　·　本期香牌</text></view
         >
         <text class="headline">{{ spotlight?.name || '梁祝化蝶' }}</text>
-        <text class="story-link">{{ spotlight?.scent || '蝴蝶兰' }}　/　看香牌详情　→</text>
+        <view class="cover__meta">
+          <text class="cover__city">{{ spotlight?.cityName || '驻马店' }}</text>
+          <text class="cover__sep">·</text>
+          <text class="cover__scent">{{ spotlight?.scent || '蝴蝶兰' }}香</text>
+        </view>
+        <text v-if="coverMeaning" class="cover__meaning">{{ coverMeaning }}</text>
+        <text class="story-link">看香牌详情　→</text>
       </view>
       <view class="audio" v-if="spotlight?.narration" @tap.stop
         ><StoryAudio :src="spotlight.narration"
@@ -256,7 +271,7 @@ function showStory() {
 /* #endif */
 .logo {
   font-family: $brush;
-  color: #40181c;
+  color: $ink;
   font-size: r(27);
   font-weight: bold;
   letter-spacing: r(2);
@@ -278,20 +293,20 @@ function showStory() {
   font-size: r(13);
 }
 .cover {
-  height: r(324);
+  height: r(330);
   position: relative;
   overflow: hidden;
-  background: #ac6f54;
-  color: #fff4de;
+  background: $ink-2;
+  color: $ink-inverse;
 }
 .season-spring .kicker {
-  color: #ffd7de;
+  color: $paper;
 }
 .season-summer .kicker {
-  color: #c9ffe7;
+  color: $paper;
 }
 .season-autumn .kicker {
-  color: #ffe189;
+  color: $paper;
 }
 .cover__photo {
   width: 102%;
@@ -307,26 +322,48 @@ function showStory() {
   left: 0;
   background: linear-gradient(
     0deg,
-    #420914 0%,
-    rgba(71, 10, 20, 0.74) 15%,
-    rgba(68, 10, 18, 0.55) 34%,
-    transparent 54%
+    rgba(48, 32, 24, 0.92) 0%,
+    rgba(48, 32, 24, 0.72) 18%,
+    rgba(48, 32, 24, 0.42) 42%,
+    transparent 64%
   );
+}
+.cover__stamp {
+  position: absolute;
+  top: r(15);
+  right: r(17);
+  width: r(34);
+  height: r(34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: r(4);
+  background: $clay;
+  border: 1px solid rgba(255, 253, 248, 0.35);
+  transform: rotate(-3deg);
+}
+.cover__stamp-text {
+  font-family: $serif;
+  font-size: r(20);
+  font-weight: 700;
+  color: $ink-inverse;
+  line-height: 1;
 }
 .copy {
   position: absolute;
-  bottom: r(24);
+  bottom: r(22);
   left: r(21);
+  right: r(21);
 }
 .kicker {
-  font-size: r(12);
-  color: #ffdfa5;
+  font-size: $fs-caption;
+  color: $paper;
   letter-spacing: r(1.4);
 }
 .rule {
   height: 1px;
-  width: r(22);
-  background: #ffda9e;
+  width: r(20);
+  background: $paper;
   margin-right: r(8);
 }
 .headline {
@@ -334,24 +371,49 @@ function showStory() {
   font-family: $brush;
   font-weight: bold;
   font-size: r(43);
-  line-height: 1.28;
+  line-height: 1.25;
   letter-spacing: r(3);
-  margin: r(4) 0;
+  margin: r(3) 0 r(2);
+}
+.cover__meta {
+  display: flex;
+  align-items: center;
+  font-size: r(12);
+  letter-spacing: r(0.6);
+  color: $paper;
+}
+.cover__sep {
+  margin: 0 r(6);
+  opacity: 0.65;
+}
+.cover__meaning {
+  display: block;
+  margin-top: r(6);
+  font-size: r(11.5);
+  line-height: 1.6;
+  color: rgba(255, 249, 239, 0.82);
+  @include clamp(2);
 }
 .story-link {
-  font-size: r(13);
+  display: inline-block;
+  margin-top: r(9);
+  padding-bottom: r(2);
+  font-size: r(12.5);
+  font-weight: 600;
   letter-spacing: r(0.7);
+  color: $paper;
+  border-bottom: 1px solid rgba(255, 249, 239, 0.6);
 }
 .audio {
   position: absolute;
-  right: r(24);
-  bottom: r(25);
+  left: r(18);
+  top: r(15);
 }
 .ribbon {
-  background: #aa1831;
-  color: #fff5da;
+  background: $clay;
+  color: $paper;
   padding: r(4) 0;
-  border-bottom: r(2) solid #efb664;
+  border-bottom: r(2) solid $ochre;
 }
 .ribbon__link {
   flex: 1;
@@ -365,10 +427,10 @@ function showStory() {
 .divider {
   height: r(18);
   width: 1px;
-  background: rgba(255, 230, 183, 0.45);
+  background: rgba(255, 249, 239, 0.45);
 }
 .pendant {
-  border: r(1.5) solid #ffe2a0;
+  border: r(1.5) solid $paper;
   width: r(15);
   height: r(18);
   border-radius: r(7) r(7) r(5) r(5);
@@ -376,7 +438,7 @@ function showStory() {
 }
 .dot {
   position: absolute;
-  background: #ffe2a0;
+  background: $paper;
   width: r(4);
   height: r(4);
   border-radius: 50%;
@@ -392,7 +454,7 @@ function showStory() {
   margin-left: -1px;
   width: 2px;
   height: r(5);
-  background: #ffe2a0;
+  background: $paper;
   top: r(-6);
 }
 .pendant::after {
@@ -401,45 +463,51 @@ function showStory() {
 }
 .fold {
   font-size: r(25);
-  color: #ffe2a0;
+  color: $paper;
   font-weight: 400;
 }
 .essay {
   position: relative;
   overflow: hidden;
-  margin: r(21) $gap-page 0;
-  background: #dbe9d5;
-  border-radius: r(10);
+  margin: r(18) $gap-page 0;
+  background: $paper-4;
+  border: 1px solid $line;
+  border-radius: $radius-card;
 }
 .essay__art {
   position: absolute;
   right: r(-13);
   bottom: r(-16);
-  height: r(150);
-  width: r(137);
+  height: r(142);
+  width: r(130);
   mix-blend-mode: multiply;
   transform: rotate(-8deg);
 }
 .essay__copy {
   position: relative;
   padding: r(16);
-  color: #183e38;
+  color: $ink;
 }
 .essay__cap,
 .essay__link {
   display: block;
-  font-size: r(11.5);
+  font-size: $fs-caption;
   letter-spacing: r(1);
+}
+.essay__cap {
+  color: $clay;
 }
 .essay__title {
   font-family: $serif;
   display: block;
   font-size: r(17.5);
   font-weight: bold;
+  color: $ink;
   margin: r(5) 0 r(9);
 }
 .essay__link {
-  font-weight: bold;
+  font-weight: 600;
+  color: $clay;
 }
 .section {
   margin-top: r(24);

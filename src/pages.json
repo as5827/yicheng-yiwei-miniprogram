@@ -106,6 +106,14 @@
           "style": { "navigationBarTitleText": "关于", "backgroundColor": "#fff9ef" }
         },
         {
+          "path": "legal/agreement",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "legal/privacy",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
           "path": "friend/search",
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },

@@ -5,6 +5,10 @@ import { useCityStore } from '../../stores/city'
 
 const cityStore = useCityStore()
 
+const props = withDefaults(defineProps<{ highlightCurrent?: boolean }>(), {
+  highlightCurrent: false
+})
+
 interface Pick {
   folio: (typeof atlas)[number]
   index: number
@@ -38,10 +42,18 @@ function open(index: number) {
 </script>
 <template>
   <view class="folio">
-    <view class="heading"><text class="title">河南十八城</text></view>
+    <view class="heading">
+      <text class="title">河南十八城</text>
+      <text v-if="props.highlightCurrent" class="heading__hint"
+        >当前 · {{ cityStore.current.name }}</text
+      >
+    </view>
     <view class="row">
       <view
         class="card"
+        :class="{
+          'card--current': props.highlightCurrent && p.folio.name === cityStore.current.name
+        }"
         v-for="p in picks"
         :key="p.folio.name"
         @tap="open(p.index)"
@@ -63,7 +75,8 @@ function open(index: number) {
 <style lang="scss" scoped>
 .heading {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
   padding: r(18) $gap-page r(13);
 }
 .title {
@@ -71,6 +84,10 @@ function open(index: number) {
   letter-spacing: r(1);
   font-size: r(21);
   font-weight: 700;
+}
+.heading__hint {
+  font-size: $fs-caption;
+  color: $ink-3;
 }
 .row {
   display: flex;
@@ -138,10 +155,16 @@ function open(index: number) {
   mix-blend-mode: multiply;
   display: block;
 }
+.card--current .window {
+  box-shadow: inset 0 0 0 1.5px $clay;
+}
+.card--current .name {
+  color: $clay;
+}
 .name {
   font-family: $serif;
   font-weight: bold;
-  font-size: r(16);
+  font-size: r(15);
   display: block;
   margin-top: r(5);
   letter-spacing: r(1);
@@ -149,8 +172,9 @@ function open(index: number) {
 }
 .motif {
   color: $ink-2;
-  font-size: r(11);
+  font-size: $fs-caption;
   display: block;
+  margin-top: r(1);
   white-space: nowrap;
 }
 </style>

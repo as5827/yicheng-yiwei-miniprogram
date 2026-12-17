@@ -208,7 +208,10 @@ function save() {
           :class="{ 'candidate--on': form.sealChar === c }"
           @tap="pickSeal(c)"
         >
-          <text class="candidate__text">{{ c }}</text>
+          <text
+            class="candidate__text"
+            :class="c.length > 1 ? 'candidate__text--two' : 'candidate__text--one'"
+          >{{ c }}</text>
         </view>
       </view>
     </view>
@@ -241,7 +244,7 @@ function save() {
 
 <style lang="scss" scoped>
 .page {
-  padding-bottom: calc(#{r(120)} + env(safe-area-inset-bottom));
+  padding-bottom: calc(#{r(80)} + env(safe-area-inset-bottom));
 }
 
 .preview {
@@ -322,9 +325,10 @@ function save() {
   margin-top: r(10);
 }
 .candidate {
-  flex: 1;
-  min-width: 0;
-  height: r(42);
+  flex: none;
+  width: r(44);
+  height: r(44);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -333,14 +337,20 @@ function save() {
   border: 1px solid $line;
 }
 .candidate--on {
-  background: $paper-3;
   border-color: $ink;
 }
 .candidate__text {
   font-family: $serif;
-  font-size: r(14);
   font-weight: 700;
+  line-height: 1;
+  text-align: center;
   color: $ink;
+}
+.candidate__text--one {
+  font-size: r(18);
+}
+.candidate__text--two {
+  font-size: r(13);
 }
 
 .tones {
@@ -396,7 +406,7 @@ function save() {
 .serial {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   margin-top: r(8);
   padding: r(12);
   border-radius: r(10);
@@ -405,25 +415,30 @@ function save() {
 }
 .serial__text {
   font-size: r(13);
-  color: $ink-3;
+  color: $ink;
 }
 .serial__hint {
-  font-size: r(10.5);
+  margin-left: r(8);
+  font-size: r(11);
   color: $ink-3;
 }
 
 .save {
+  position: fixed;
+  right: r(18);
+  bottom: calc(#{r(24)} + env(safe-area-inset-bottom));
+  width: r(120);
+  height: r(40);
   display: flex;
   align-items: center;
   justify-content: center;
-  height: r(46);
-  margin: r(26) $gap-page 0;
   border-radius: $radius-pill;
   background: $clay;
+  z-index: 10;
 }
 .save__text {
   font-size: r(14);
   font-weight: 600;
-  color: $ink-inverse;
+  color: $white;
 }
 </style>
