@@ -256,11 +256,14 @@ const scentStories = [
   }
 ]
 
-/** 检索：先按城市范围过滤，再按关键词打分，取前两条 */
+/**
+ * 检索：cityId 为 null 表示只判到省一级（河南全省资料全过一遍）；
+ * 指定 cityId 时收窄成「省级通用 + 该城」，再按关键词打分取前两条。
+ */
 function retrieve(question: string, cityId: number | null) {
   const q = question.toLowerCase()
   return [...knowledge, ...scentStories]
-    .filter((k) => k.cityId === null || k.cityId === cityId)
+    .filter((k) => cityId === null || k.cityId === null || k.cityId === cityId)
     .map((k) => {
       let score = 0
       for (const kw of k.keywords) {

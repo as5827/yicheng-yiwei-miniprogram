@@ -5,12 +5,32 @@
  * 拒答（low / offscope）换一种安静底色，别做得像报错——
  * 这是产品设计的一部分，不是异常。
  */
+import { computed } from 'vue'
 import type { ChatMessageRecord, FeedbackRating } from '../../services/types'
 import SourceReference from './source-reference.vue'
 
-const props = defineProps<{ message: ChatMessageRecord }>()
+const props = defineProps<{ message: ChatMessageRecord; last?: boolean }>()
 
-const emit = defineEmits<{ (e: 'feedback', rating: FeedbackRating, key: string): void }>()
+const emit = defineEmits<{
+  (e: 'feedback', rating: FeedbackRating, key: string): void
+  (e: 'explore', kind: 'city' | 'plaque'): void
+}>()
+
+/** 把回答拆成段落，并把「按现有资料，」「再补一点：」这类引导语单独提出来做层次 */
+const paragraphs = computed(() =>
+  props.message.text
+    .split(/\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((text) => {
+      const m = text.match(/^(按现有资料，|再补一点：)([\s\S]*)$/)
+      return m ? { lead: m[1], body: m[2] } : { lead: '', body: text }
+    })
+)
+
+const showExplore = computed(
+  () => props.message.role === 'ai' && !props.message.welcome && props.last && props.message.state === 'ok'
+)
 
 function copy() {
   uni.setClipboardData({
@@ -33,10 +53,24 @@ function rate(rating: FeedbackRating) {
 
     <view class="wrap">
       <view class="bubble" :class="[message.role, message.state ? 'state-' + message.state : '']">
-        <text class="bubble__text">{{ message.text }}</text>
+        <view v-if="message.role === 'ai'" class="bubble__paras">
+          <text v-for="(p, idx) in paragraphs" :key="idx" class="bubble__para"
+            ><text v-if="p.lead" class="bubble__lead">{{ p.lead }}</text
+            >{{ p.body }}</text
+          >
+        </view>
+        <text v-else class="bubble__text">{{ message.text }}</text>
       </view>
 
       <SourceReference v-if="message.sources && message.sources.length" :sources="message.sources" />
+
+      <view v-if="showExplore" class="next">
+        <text class="next__label">接着看</text>
+        <view class="next__links">
+          <text class="next__link" @tap="emit('explore', 'city')">继续了解这座城</text>
+          <text class="next__link" @tap="emit('explore', 'plaque')">我的香牌</text>
+        </view>
+      </view>
 
       <view v-if="message.role === 'ai' && !message.welcome" class="ops">
         <text class="op" @tap="copy">复制</text>
@@ -85,25 +119,69 @@ function rate(rating: FeedbackRating) {
   background: $paper-2;
   border: 1px solid $line;
 }
+.bubble.ai {
+  border-top-left-radius: r(4);
+}
 .bubble.user {
-  background: $clay;
-  border-color: $clay;
+  background: $clay-soft;
+  border-color: rgba(173, 35, 53, 0.18);
   border-top-right-radius: r(4);
 }
 .bubble__text {
   font-size: r(13);
-  line-height: 1.75;
+  line-height: 1.8;
   color: $ink;
   white-space: pre-wrap;
   word-break: break-word;
 }
 .bubble.user .bubble__text {
-  color: $ink-inverse;
+  color: $ink;
+}
+.bubble__paras {
+  display: flex;
+  flex-direction: column;
+}
+.bubble__para {
+  font-size: r(13);
+  line-height: 1.8;
+  color: $ink;
+  word-break: break-word;
+}
+.bubble__para + .bubble__para {
+  margin-top: r(7);
+  padding-top: r(7);
+  border-top: 1px solid $line-2;
+}
+.bubble__lead {
+  color: $clay;
+  font-weight: 600;
 }
 .bubble.state-offscope,
 .bubble.state-low {
   background: $paper-4;
   border-color: $line;
+}
+.next {
+  margin-top: r(8);
+  padding-top: r(8);
+  border-top: 1px solid $line-2;
+}
+.next__label {
+  display: block;
+  font-size: $fs-caption;
+  color: $ink-3;
+  letter-spacing: r(0.5);
+}
+.next__links {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: r(4);
+}
+.next__link {
+  margin-right: r(14);
+  font-size: $fs-note;
+  color: $clay;
+  border-bottom: 1px solid rgba(173, 35, 53, 0.35);
 }
 .ops {
   display: flex;

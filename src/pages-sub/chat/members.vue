@@ -8,13 +8,16 @@ import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
+import SAvatar from '../../components/common/s-avatar.vue'
 import { getRoom, inviteToGroup, leaveGroup, listMembers } from '../../services/chat'
 import { listFriends } from '../../services/friend'
 import type { Friend, Room } from '../../services/types'
+import { useAppStore } from '../../stores/app'
 import { useUserStore } from '../../stores/user'
 import { errorText } from '../../utils/error'
 import { toast } from '../../utils/toast'
 
+const app = useAppStore()
 const userStore = useUserStore()
 
 const roomId = ref('')
@@ -115,9 +118,11 @@ function confirmLeave() {
     <block v-else>
       <view class="list">
         <view v-for="m in members" :key="m.id" class="row">
-          <view class="seal">
-            <text class="seal__text">{{ m.seal }}</text>
-          </view>
+          <SAvatar
+            :char="m.id === myId ? app.profile.sealChar : m.seal"
+            :tone="m.id === myId ? app.profile.sealTone : 'clay'"
+            :size="36"
+          />
           <view class="row__body">
             <text class="row__title">{{ m.name }}</text>
             <text class="row__sub">{{ m.serial || '—' }}</text>
@@ -148,9 +153,7 @@ function confirmLeave() {
           <block v-else>
             <view class="list">
               <view v-for="f in candidates" :key="f.id" class="row" @tap="togglePick(f.id)">
-                <view class="seal">
-                  <text class="seal__text">{{ f.seal }}</text>
-                </view>
+                <SAvatar :char="f.seal" tone="clay" :size="36" />
                 <view class="row__body">
                   <text class="row__title">{{ f.name }}</text>
                   <text class="row__sub">{{ f.serial }} · {{ f.cityName }}</text>
@@ -216,22 +219,6 @@ function confirmLeave() {
 }
 .row:last-child {
   border-bottom: none;
-}
-.seal {
-  width: r(36);
-  height: r(36);
-  border-radius: r(10);
-  background: $clay;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.seal__text {
-  font-family: $serif;
-  font-size: r(16);
-  font-weight: 700;
-  color: $ink-inverse;
 }
 .row__body {
   flex: 1;

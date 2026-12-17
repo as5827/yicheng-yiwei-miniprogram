@@ -158,7 +158,7 @@ function useRecommended() {
   width: r(30);
   height: r(30);
   border-radius: r(9);
-  background: $celadon-soft;
+  background: $paper-3;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -2,7 +2,7 @@
 /**
  * 设置。
  *
- * 分四块：城市偏好、账号、本地记录、关于。
+ * 分组：城市、通知与权限、隐私、演示与数据、帮助与关于。
  *
  * 城市这块只放「和定位有关」的操作，选城本身仍在 city/select 页：
  * 城市列表拉取、定位状态提示只写一份。
@@ -11,7 +11,6 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
-import { chooseImage } from '../../platform/media'
 import { openLocationSettings } from '../../platform/location'
 import { USE_MOCK } from '../../services/config'
 import { DEMO_USERS, findDemoUser } from '../../services/demo-users'
@@ -30,8 +29,24 @@ const locating = computed(() => cityStore.locateState === 'locating')
 const demoUsers = DEMO_USERS
 const activeUserId = ref(getActiveUserId())
 
+const notifyOn = ref(true)
+const personalizedOn = ref(true)
+
+function readPref(key: string): boolean {
+  try {
+    const raw = uni.getStorageSync(key)
+    if (raw === '' || raw === undefined || raw === null) return true
+    return Boolean(raw)
+  } catch (e) {
+    console.warn('[settings] 读取本地偏好失败', e)
+    return true
+  }
+}
+
 onShow(async () => {
   activeUserId.value = getActiveUserId()
+  notifyOn.value = readPref('pref:notify')
+  personalizedOn.value = readPref('pref:personalized')
   await cityStore.init()
   await userStore.init()
 })
@@ -62,25 +77,40 @@ function resetCity() {
   toast('已恢复默认城市')
 }
 
-async function changeAvatar() {
-  const paths = await chooseImage(1)
-  if (!paths.length) return
-  try {
-    await userStore.updateProfile({ avatar: paths[0] })
-    toast('头像已更新')
-  } catch (e) {
-    toast(errorText(e, '头像更新失败'))
-  }
+function toggleNotify() {
+  notifyOn.value = !notifyOn.value
+  uni.setStorageSync('pref:notify', notifyOn.value)
 }
 
-async function toggleAuth() {
-  if (userStore.isGuest) {
-    await userStore.signIn()
-    toast(userStore.isGuest ? '当前环境不支持登录，仍是游客' : '已登录')
-  } else {
-    await userStore.signOut()
-    toast('已退出登录')
-  }
+function togglePersonalized() {
+  personalizedOn.value = !personalizedOn.value
+  uni.setStorageSync('pref:personalized', personalizedOn.value)
+}
+
+function openSystemSettings() {
+  uni.openSetting({})
+}
+
+function goAgreement() {
+  uni.navigateTo({ url: '/pages-sub/legal/agreement' })
+}
+
+function goPrivacy() {
+  uni.navigateTo({ url: '/pages-sub/legal/privacy' })
+}
+
+function resetDemo() {
+  uni.showModal({
+    title: '重置演示数据？',
+    content: '会清空好友、会话、绑定与全部设置，回到初始演示状态',
+    confirmText: '重置',
+    confirmColor: '#a8402e',
+    success: (res) => {
+      if (!res.confirm) return
+      uni.clearStorageSync()
+      uni.reLaunch({ url: '/pages/culture/index' })
+    }
+  })
 }
 
 function clearRecords() {
@@ -101,13 +131,45 @@ function clearRecords() {
   })
 }
 
-function about() {
+function signOut() {
   uni.showModal({
-    title: '关于一城一味',
-    content: '河南地域文化导览 Demo v0.5.0\n内容仅限河南省，资料经人工审核。',
-    showCancel: false,
-    confirmText: '知道了'
+    title: '退出登录？',
+    content: '退出后回到游客状态，收藏与问答记录仍留在本机',
+    confirmText: '退出',
+    confirmColor: '#a8402e',
+    success: async (res) => {
+      if (!res.confirm) return
+      await userStore.signOut()
+      uni.removeStorageSync('launch:shown')
+      uni.reLaunch({ url: '/pages/launch/index' })
+    }
   })
+}
+
+function feedback() {  uni.showModal({
+    title: '意见反馈',
+    content: '把问题发到 feedback@yichengyiwei.demo，点确定复制',
+    confirmText: '确定',
+    success: (res) => {
+      if (!res.confirm) return
+      uni.setClipboardData({ data: 'feedback@yichengyiwei.demo' })
+    }
+  })
+}
+
+function checkUpdate() {
+  // #ifdef MP-WEIXIN
+  const manager = uni.getUpdateManager()
+  manager.onCheckForUpdate(() => {
+    toast('已是最新版本')
+  })
+  manager.onUpdateReady(() => {
+    toast('新版本已就绪，重启后生效')
+  })
+  // #endif
+  // #ifndef MP-WEIXIN
+  toast('网页版无需更新')
+  // #endif
 }
 </script>
 
@@ -129,11 +191,6 @@ function about() {
         <text class="row__value">{{ locating ? '定位中…' : cityStore.locationCity?.name ?? '未定位' }}</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
-      <view v-if="cityStore.locateState === 'denied'" class="row" @tap="openLocationSettings">
-        <text class="row__label">定位权限</text>
-        <text class="row__value row__value--link">去系统设置打开</text>
-        <SIcon name="chevron-right" :size="14" />
-      </view>
       <view class="row" @tap="goSelect">
         <text class="row__label">选择城市</text>
         <SIcon name="chevron-right" :size="14" />
@@ -143,39 +200,74 @@ function about() {
         <text class="row__value">定位会重新生效</text>
       </view>
     </view>
+    <text class="sec__hint sec__hint--line">决定首页推荐与图鉴默认打开哪一座</text>
 
-    <!-- 账号 -->
+    <!-- 通知与权限 -->
     <view class="sec">
-      <text class="sec__title">账号</text>
+      <text class="sec__title">通知与权限</text>
     </view>
     <view class="list">
-      <view class="row" @tap="changeAvatar">
-        <text class="row__label">头像</text>
-        <image
-          v-if="userStore.me?.avatar"
-          class="row__avatar"
-          :src="userStore.me.avatar"
-          mode="aspectFill"
-        />
-        <text v-else class="row__value">未设置</text>
+      <view class="row" @tap="toggleNotify">
+        <text class="row__label">新消息提醒</text>
+        <text class="row__value">{{ notifyOn ? '已开启' : '已关闭' }}</text>
+      </view>
+      <view v-if="cityStore.locateState === 'denied'" class="row" @tap="openLocationSettings">
+        <text class="row__label">定位权限</text>
+        <text class="row__value row__value--link">去系统设置打开</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
-      <view class="row">
-        <text class="row__label">香友编号</text>
-        <text class="row__value">{{ userStore.me?.serial ?? '--' }}</text>
-      </view>
-      <view class="row" @tap="toggleAuth">
-        <text class="row__label">{{ userStore.isGuest ? '登录' : '退出登录' }}</text>
-        <text class="row__value">{{ userStore.me?.nickname ?? '游客' }}</text>
+      <!-- #ifdef MP-WEIXIN -->
+      <view class="row" @tap="openSystemSettings">
+        <text class="row__label">相册与相机</text>
+        <text class="row__value">去系统设置</text>
         <SIcon name="chevron-right" :size="14" />
+      </view>
+      <!-- #endif -->
+    </view>
+    <text class="sec__hint sec__hint--line">仅记录在本机，正式版接入订阅消息</text>
+
+    <!-- 隐私 -->
+    <view class="sec">
+      <text class="sec__title">隐私</text>
+    </view>
+    <view class="list">
+      <view class="row" @tap="goAgreement">
+        <text class="row__label">用户协议</text>
+        <SIcon name="chevron-right" :size="14" />
+      </view>
+      <view class="row" @tap="goPrivacy">
+        <text class="row__label">隐私政策</text>
+        <SIcon name="chevron-right" :size="14" />
+      </view>
+      <view class="row" @tap="togglePersonalized">
+        <text class="row__label">个性化推荐</text>
+        <text class="row__value">{{ personalizedOn ? '已开启' : '已关闭' }}</text>
       </view>
     </view>
+    <text class="sec__hint sec__hint--line">关闭后，首页与问牌牌不再按浏览记录排序</text>
 
-    <!-- 演示身份：非 mock 模式整块隐藏 -->
+    <!-- 账号 -->
+    <block v-if="!userStore.isGuest">
+      <view class="sec">
+        <text class="sec__title">账号</text>
+      </view>
+      <view class="list">
+        <view class="row" @tap="signOut">
+          <text class="row__label row__label--danger">退出登录</text>
+          <text class="row__value">{{ userStore.me?.nickname ?? '' }}</text>
+          <SIcon name="chevron-right" :size="14" />
+        </view>
+      </view>
+    </block>
+
+    <!-- 演示与数据：非 mock 模式整块隐藏 -->
     <block v-if="USE_MOCK">
       <view class="sec">
-        <text class="sec__title">演示：切换身份</text>
-        <text class="sec__hint">本机存了三个账号，切换即换视角</text>
+        <text class="sec__title">演示与数据</text>
+      </view>
+      <view class="sec sec--sub">
+        <text class="sec__title sec__title--sub">切换演示身份</text>
+        <text class="sec__hint">本机存了多个演示账号，切换即换视角</text>
       </view>
       <view class="list">
         <view v-for="u in demoUsers" :key="u.id" class="row" @tap="switchDemo(u.id)">
@@ -189,28 +281,38 @@ function about() {
           <SIcon v-if="u.id === activeUserId" name="check" :size="15" />
         </view>
       </view>
+      <view class="list list--gap">
+        <view class="row" @tap="resetDemo">
+          <text class="row__label row__label--danger">重置演示数据</text>
+        </view>
+        <view class="row" @tap="clearRecords">
+          <text class="row__label row__label--danger">清除本地记录</text>
+          <text class="row__value">收藏 · 浏览 · 问答</text>
+        </view>
+      </view>
+      <text class="sec__hint sec__hint--line">仅演示版本可见</text>
     </block>
 
-    <!-- 本地记录 -->
+    <!-- 帮助与关于 -->
     <view class="sec">
-      <text class="sec__title">本地记录</text>
+      <text class="sec__title">帮助与关于</text>
     </view>
     <view class="list">
-      <view class="row" @tap="clearRecords">
-        <text class="row__label row__label--danger">清除本地记录</text>
-        <text class="row__value">收藏 · 浏览 · 问答</text>
+      <view class="row" @tap="feedback">
+        <text class="row__label">意见反馈</text>
+        <SIcon name="chevron-right" :size="14" />
       </view>
-    </view>
-
-    <!-- 关于 -->
-    <view class="sec">
-      <text class="sec__title">关于</text>
-    </view>
-    <view class="list">
-      <view class="row" @tap="about">
+      <view class="row" @tap="checkUpdate">
+        <text class="row__label">检查更新</text>
+        <SIcon name="chevron-right" :size="14" />
+      </view>
+      <view class="row">
         <text class="row__label">一城一味</text>
         <text class="row__value">v0.5.0 演示版</text>
-        <SIcon name="chevron-right" :size="14" />
+      </view>
+      <view class="row">
+        <text class="row__label">备案信息</text>
+        <text class="row__value">演示版 · 未备案</text>
       </view>
     </view>
 
@@ -228,6 +330,27 @@ function about() {
   background: $paper-2;
   border: 1px solid $line;
 }
+.list--gap {
+  margin-top: r(10);
+}
+.sec--sub {
+  margin: r(14) 0 r(10);
+  align-items: center;
+}
+.sec__title--sub {
+  font-size: r(14);
+  padding-left: 0;
+}
+.sec__hint {
+  font-size: $fs-meta;
+  color: $ink-3;
+}
+.sec__hint--line {
+  display: block;
+  padding: r(8) $gap-page 0;
+  line-height: 1.6;
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -281,14 +404,6 @@ function about() {
   font-weight: 700;
   color: $ink-inverse;
 }
-.row__avatar {
-  width: r(30);
-  height: r(30);
-  border-radius: r(8);
-  margin-right: r(6);
-  background: $paper-3;
-}
-
 .foot {
   padding: r(20) $gap-page 0;
   display: flex;
