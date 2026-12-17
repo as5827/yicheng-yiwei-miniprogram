@@ -131,8 +131,22 @@ function clearRecords() {
   })
 }
 
-function feedback() {
+function signOut() {
   uni.showModal({
+    title: '退出登录？',
+    content: '退出后回到游客状态，收藏与问答记录仍留在本机',
+    confirmText: '退出',
+    confirmColor: '#a8402e',
+    success: async (res) => {
+      if (!res.confirm) return
+      await userStore.signOut()
+      uni.removeStorageSync('launch:shown')
+      uni.reLaunch({ url: '/pages/launch/index' })
+    }
+  })
+}
+
+function feedback() {  uni.showModal({
     title: '意见反馈',
     content: '把问题发到 feedback@yichengyiwei.demo，点确定复制',
     confirmText: '确定',
@@ -231,6 +245,20 @@ function checkUpdate() {
       </view>
     </view>
     <text class="sec__hint sec__hint--line">关闭后，首页与问牌牌不再按浏览记录排序</text>
+
+    <!-- 账号 -->
+    <block v-if="!userStore.isGuest">
+      <view class="sec">
+        <text class="sec__title">账号</text>
+      </view>
+      <view class="list">
+        <view class="row" @tap="signOut">
+          <text class="row__label row__label--danger">退出登录</text>
+          <text class="row__value">{{ userStore.me?.nickname ?? '' }}</text>
+          <SIcon name="chevron-right" :size="14" />
+        </view>
+      </view>
+    </block>
 
     <!-- 演示与数据：非 mock 模式整块隐藏 -->
     <block v-if="USE_MOCK">

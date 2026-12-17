@@ -79,7 +79,7 @@ function navigate(key: string, path: string, current: string) {
 }
 .tab.on .tab__dot {
   width: r(18);
-  background: $clay;
+  background: $celadon;
 }
 .tab__icon {
   height: r(25);
@@ -90,17 +90,18 @@ function navigate(key: string, path: string, current: string) {
 .tab.on .tab__icon {
   width: r(38);
   border-radius: r(13);
-  background: $paper-4;
+  background: $celadon-soft;
 }
 .tab__label {
   margin-top: r(4);
+  font-family: $serif;
   font-size: r(11);
   line-height: 1.2;
   color: $ink-3;
-  letter-spacing: r(0.4);
+  letter-spacing: r(0.5);
 }
 .tab.on .tab__label {
-  color: $clay;
+  color: $celadon;
   font-weight: 700;
 }
 .orb {
@@ -129,7 +130,7 @@ function navigate(key: string, path: string, current: string) {
   font-weight: 600;
 }
 .ask.on .tab__label {
-  color: $clay;
+  color: $celadon;
   font-weight: 700;
 }
 </style>

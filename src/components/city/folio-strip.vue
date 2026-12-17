@@ -14,9 +14,13 @@ interface Pick {
   index: number
 }
 
-/** 当前城市优先，再补开封、洛阳、郑州；不足三个按 atlas 顺序兜底 */
+/**
+ * 四张卡全是真城市，固定按 郑州、开封、洛阳、驻马店 展示，避免切换城市时卡片换位
+ * 导致小程序端高亮状态挂到旧节点上。全量十八城交给标题右侧「全部 18 城」入口。
+ */
+const PICKS = 4
+const names = ['郑州', '开封', '洛阳', '驻马店']
 const picks = computed<Pick[]>(() => {
-  const names = [cityStore.current.name, '开封', '洛阳', '郑州']
   const result: Pick[] = []
   const seen = new Set<string>()
   const add = (name: string) => {
@@ -27,10 +31,10 @@ const picks = computed<Pick[]>(() => {
     result.push({ folio: atlas[index], index })
   }
   for (const name of names) {
-    if (result.length === 3) break
+    if (result.length === PICKS) break
     add(name)
   }
-  for (let i = 0; i < atlas.length && result.length < 3; i++) {
+  for (let i = 0; i < atlas.length && result.length < PICKS; i++) {
     add(atlas[i].name)
   }
   return result
@@ -39,14 +43,22 @@ const picks = computed<Pick[]>(() => {
 function open(index: number) {
   uni.navigateTo({ url: '/pages-sub/city/atlas?index=' + index })
 }
+
+/** 全量十八城走图鉴页，横条卡列表在那里按已点亮／待点亮分段 */
+function openAll() {
+  uni.navigateTo({ url: '/pages-sub/city/atlas' })
+}
 </script>
 <template>
   <view class="folio">
     <view class="heading">
-      <text class="title">河南十八城</text>
-      <text v-if="props.highlightCurrent" class="heading__hint"
-        >当前 · {{ cityStore.current.name }}</text
-      >
+      <view class="heading__main">
+        <text class="title">河南十八城</text>
+        <text v-if="props.highlightCurrent" class="heading__hint"
+          >当前 · {{ cityStore.current.name }}</text
+        >
+      </view>
+      <text class="heading__all" @tap="openAll">全部 18 城 ›</text>
     </view>
     <view class="row">
       <view
@@ -64,30 +76,37 @@ function open(index: number) {
         <text class="name">{{ p.folio.name }}</text>
         <text class="motif">{{ p.folio.symbol }}</text>
       </view>
-      <view class="card" @tap="open(0)">
-        <view class="window window--more"><text class="more-mark">十八</text></view>
-        <text class="name">更多</text>
-        <text class="motif">全图鉴</text>
-      </view>
     </view>
   </view>
 </template>
 <style lang="scss" scoped>
 .heading {
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   padding: r(18) $gap-page r(13);
 }
+.heading__main {
+  display: flex;
+  flex-direction: column;
+  gap: r(3);
+}
+.heading__all {
+  font-size: r(11.5);
+  color: $celadon;
+  font-weight: 600;
+}
 .title {
   font-family: $serif;
-  letter-spacing: r(1);
-  font-size: r(21);
+  letter-spacing: r(0.5);
+  font-size: r(20);
   font-weight: 700;
 }
 .heading__hint {
   font-size: $fs-caption;
   color: $ink-3;
+  font-family: $serif;
+  letter-spacing: r(0.5);
 }
 .row {
   display: flex;
@@ -104,6 +123,8 @@ function open(index: number) {
   overflow: hidden;
   border-radius: r(48) r(48) r(6) r(6);
   height: r(88);
+  border: 1px solid $line;
+  background: $paper-2;
 }
 .window::after {
   content: '';
@@ -111,43 +132,6 @@ function open(index: number) {
   inset: 0;
   background: rgba(255, 249, 239, 0.62);
   pointer-events: none;
-}
-.window--more {
-  background: $paper-3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.window--more::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  opacity: 0.12;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba($ink, 0.9) 1px, transparent 1px),
-    linear-gradient(90deg, rgba($ink, 0.9) 1px, transparent 1px),
-    linear-gradient(rgba($ink, 0.9) 1px, transparent 1px),
-    linear-gradient(90deg, rgba($ink, 0.9) 1px, transparent 1px);
-  background-size:
-    r(8) r(8),
-    r(8) r(8),
-    r(16) r(16),
-    r(16) r(16);
-  background-position:
-    0 0,
-    0 0,
-    r(4) r(4),
-    r(4) r(4);
-}
-.more-mark {
-  position: relative;
-  z-index: 2;
-  font-family: $serif;
-  font-size: r(20);
-  letter-spacing: r(1);
-  color: $ink-2;
 }
 .art {
   width: 100%;
@@ -171,7 +155,7 @@ function open(index: number) {
   white-space: nowrap;
 }
 .motif {
-  color: $ink-2;
+  color: $ink-3;
   font-size: $fs-caption;
   display: block;
   margin-top: r(1);

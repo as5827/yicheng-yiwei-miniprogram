@@ -6,69 +6,74 @@
  *
  * 尺寸换算：设计稿按 390px 宽画，小程序用 750rpx = 屏幕宽度，
  * 因此 1px ≈ 1.923rpx。写 r(18) 就是设计稿上的 18px。
+ *
+ * 视觉方向：绢帛卷轴。绢帛底 + 工笔线稿 + 宋体标题 + 楷体书法主视觉。
+ * 颜色分三支：朱红只做主行动，青绿做系统色，金褐只做材质与线。
  */
 
 @function r($px) {
   @return ($px * 1.923) * 1rpx;
 }
 
-/* 一、背景色 */
-$paper: #fff9ef; // 页面底色
-$paper-2: #fffefa; // 卡片
-$paper-3: #ead9bd; // 次级底
-$paper-4: #fbf2e2; // 弱提示底
+/* 一、背景色：绢帛底，比米纸更沉更灰，工笔线稿压上去不飘 */
+$paper: #F2ECDF; // 页面底
+$paper-2: #FFFDF7; // 卡片底
+$paper-3: #E9DFC8; // 浅色块、图标底、未点亮印章底
+$paper-4: #EDE4D0; // 弱提示底、未点亮段卡底
+$paper-scroll: #F6EEDD; // 竖轴纸面，暖象牙，压在实拍图上不刺眼
 
-/* 二、主色与辅助色：取自仰韶彩陶的赭红、汝窑的天青 */
-$clay: #ad2335;
-$clay-soft: #f5d9cc;
-$celadon: #477a70;
-$celadon-soft: #d8e9dd;
-$ochre: #c18027;
-$ochre-soft: #f6e3b9;
-$plum: #75445c;
-$plum-soft: #f0dce3;
-$white: #ffffff;
+/* 二、主色与辅助色：朱红＝行动，青绿＝系统，金褐＝材质 */
+$clay: #B93A30; // 印泥朱，只给主行动与印章
+$clay-soft: #F0DCD6; // 浅红底
+$celadon: #2E6B5E; // 青绿，选中态、标签、城市副标题
+$celadon-soft: #DBE9E3; // 浅绿底
+$ochre: #B08D57; // 金褐，木牌渐变、云头线、材质线
+$ochre-soft: #E9DCC1; // 浅金褐
+$plum: #6B2B5A; // 紫红
+$plum-soft: #F3DCE9; // 浅紫底
+$white: #FFFFFF; // 纯白
 
 /* 三、文字层次 */
-$ink: #302018; // 正文
-$ink-2: #685044; // 次要文字
-$ink-3: #795f51; // 弱化文字
-$ink-inverse: #fffdf8;
+$ink: #2A241C; // 正文，近黑不用纯黑
+$ink-2: #5F5346; // 次要文字
+$ink-3: #8D8172; // 弱化文字
+$ink-inverse: #FFFFFF; // 反白文字
 
 /* 四、边框与分隔 */
-$line: #e6cfaa;
-$line-2: #efdfc5;
+$line: #E4D6B8; // 卡片描边，金褐淡线
+$line-2: #EFE6D3; // 组内浅分隔线
 
 /* 五、字号与行高 */
-$fs-caption: r(10);
-$fs-meta: r(10.5);
-$fs-note: r(11.5);
-$fs-body: r(12.5);
-$fs-body-lg: r(13.5);
-$fs-title: r(16);
-$fs-page: r(22);
-$lh-body: 1.9;
-$lh-prose: 1.95;
+$fs-caption: r(10); // 极小注释
+$fs-meta: r(10.5); // 辅助信息
+$fs-note: r(11.5); // 小注
+$fs-body: r(12.5); // 正文
+$fs-body-lg: r(13.5); // 正文放大
+$fs-title: r(16); // 卡片标题
+$fs-page: r(22); // 页面大标题
+$lh-body: 1.75; // 正文行高
+$lh-prose: 1.85; // 长文行高
 
 /* 六、间距、圆角、阴影 */
-$gap-page: r(18);
-$gap-block: r(14);
-$radius-sm: r(8);
-$radius-card: r(11);
-$radius-lg: r(18);
-$radius-pill: r(999);
-$shadow-card: 0 r(5) r(18) rgba(107, 58, 30, 0.09);
+$gap-page: r(18); // 页面左右留白
+$gap-block: r(14); // 块间距
+$radius-sm: r(8); // 小圆角
+$radius-card: r(11); // 卡片圆角
+$radius-lg: r(18); // 大容器圆角
+$radius-pill: r(999); // 胶囊圆角
+$shadow-card: 0 r(4) r(16) rgba(96, 72, 38, 0.1); // 白卡柔影
 
-/* 字体：标题走衬线，正文走系统黑体。真机衬线可用性见 README「字体」一节 */
-$brush: 'STKaiti', 'Kaiti SC', 'KaiTi', 'Songti SC', serif;
-$serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', serif;
-$sans: -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Noto Sans SC', sans-serif;
+/* 字体：宋体做标题与城市名，黑体做正文，楷体只留给竖轴书法与手写小注 */
+$brush: 'STKaiti', 'Kaiti SC', 'KaiTi', 'Songti SC', serif; // 楷体：书法主视觉
+$serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', serif; // 宋体：标题
+$sans: -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Noto Sans SC', sans-serif; // 黑体：正文
 
 /* 常用混入 */
 @mixin card {
   background: $paper-2;
   border: 1px solid $line;
   border-radius: $radius-card;
+  box-shadow: $shadow-card;
 }
 
 @mixin clamp($n) {

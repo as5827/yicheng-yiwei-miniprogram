@@ -63,7 +63,7 @@ const suggestions = computed(() => {
   ]
 })
 
-/** 香牌详情页带 cityId 进来，把检索范围切到那块牌对应的城市 */
+/** 香牌详情页带 cityId 进来，把当前城市切到那块牌对应的城市（只影响推荐问题） */
 let pendingCityId: number | null = null
 
 onLoad((query) => {
@@ -114,7 +114,8 @@ async function send(text?: string) {
     const res = await chat({
       conversationId: conversationId.value,
       question,
-      cityId: cityStore.current.id
+      // 只判到省一级：全省资料都查，不按当前城市收窄
+      cityId: null
     })
     conversationId.value = res.conversationId
     messages.value.push({
@@ -176,7 +177,7 @@ function sendSuggestion(text: string) {
 function resetChat() {
   conversationId.value = undefined
   messages.value = [
-    { key: nextKey(), role: 'ai', text: '新会话开始。检索范围会跟随你当前浏览的城市。' }
+    { key: nextKey(), role: 'ai', text: '新会话开始。检索范围覆盖河南全省，下面的推荐问题会跟着你当前浏览的城市走。' }
   ]
 }
 
@@ -230,11 +231,11 @@ watch(
       </view>
     </view>
 
-    <!-- 检索范围：点进去换城市，范围跟着变 -->
+    <!-- 检索范围只到省一级：全省资料都查。点它是换当前城市（只影响下面的推荐问题） -->
     <view class="scope" @tap="goSelect">
       <SIcon name="pin" :size="13" />
-      <text class="scope__text">检索范围：河南省级 + {{ cityStore.current.name }}</text>
-      <text class="scope__switch">切换</text>
+      <text class="scope__text">检索范围：河南省</text>
+      <SIcon name="chevron-right" :size="11" />
     </view>
 
     <scroll-view class="thread" scroll-y :scroll-top="scrollTop" :scroll-with-animation="true">
@@ -462,14 +463,9 @@ watch(
 }
 .scope__text {
   flex: 1;
-  margin-left: r(5);
+  margin: 0 r(5);
   font-size: r(10.5);
   color: $ink-2;
-}
-.scope__switch {
-  font-size: r(10.5);
-  color: $ink-2;
-  text-decoration: underline;
 }
 
 .thread {

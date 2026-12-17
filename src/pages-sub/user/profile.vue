@@ -30,19 +30,14 @@ const userStore = useUserStore()
 
 const form = reactive({
   nickname: '',
-  sealChar: '',
   sealTone: 'ochre' as SealTone
 })
 
+/** 头像印字固定取昵称首字 */
+const sealPreview = computed(() => form.nickname.trim().slice(0, 1) || '香')
+
 const serial = ref('--')
 const lastValidNickname = ref('')
-
-const sealCandidates = computed(() => {
-  const nick = form.nickname.trim()
-  const cityName = cityStore.current.name
-  const list = [cityName.slice(0, 1), nick.slice(-2), nick.slice(-1), cityName.slice(-1)]
-  return list.map((v) => v || '香').slice(0, 4)
-})
 
 function isSealTone(value: unknown): value is SealTone {
   return typeof value === 'string' && TONES.some((t) => t.key === value)
@@ -68,7 +63,6 @@ onLoad(async () => {
   serial.value = userStore.me?.serial ?? '--'
   const baseNick = app.profile.nickname || userStore.me?.nickname || '游客'
   form.nickname = baseNick
-  form.sealChar = app.profile.sealChar || baseNick.slice(0, 1)
   form.sealTone = app.profile.sealTone || 'ochre'
 
   const stored = readStoredProfile()
@@ -76,8 +70,6 @@ onLoad(async () => {
   if (stored && (!stored.userId || stored.userId === uid)) {
     const nick = typeof stored.nickname === 'string' ? stored.nickname.trim() : ''
     if (nick.length >= 2 && nick.length <= 10) form.nickname = nick
-    const char = typeof stored.sealChar === 'string' ? stored.sealChar.trim() : ''
-    if (char) form.sealChar = char.slice(0, 2)
     if (isSealTone(stored.sealTone)) form.sealTone = stored.sealTone
   }
 
@@ -98,10 +90,6 @@ function onNickBlur() {
   }
   form.nickname = value
   lastValidNickname.value = value
-}
-
-function pickSeal(char: string) {
-  form.sealChar = char
 }
 
 function pickTone(tone: SealTone) {
@@ -137,7 +125,7 @@ function save() {
     form.nickname = lastValidNickname.value
     return
   }
-  const sealChar = (form.sealChar || nickname.slice(0, 1)).slice(0, 2)
+  const sealChar = nickname.slice(0, 1)
   const payload = {
     userId: app.auth.userId || userStore.me?.id || '',
     nickname,
@@ -154,7 +142,6 @@ function save() {
     return
   }
   form.nickname = nickname
-  form.sealChar = sealChar
   lastValidNickname.value = nickname
   toast('资料已保存')
   setTimeout(() => {
@@ -165,7 +152,7 @@ function save() {
 
 <template>
   <view class="page">
-    <PageHeader title="编辑资料" sub="昵称、印字与印色" />
+    <PageHeader title="编辑资料" sub="昵称、头像与印色" />
 
     <view class="preview">
       <image
@@ -174,13 +161,13 @@ function save() {
         :src="userStore.me.avatar"
         mode="aspectFill"
       />
-      <SAvatar v-else :char="form.sealChar || '香'" :tone="form.sealTone" :size="96" />
+      <SAvatar v-else :char="sealPreview" :tone="form.sealTone" :size="96" />
       <text class="preview__name">{{ form.nickname || '游客' }}</text>
       <view class="preview__actions">
         <text class="preview__btn" @tap="pickPhoto">选照片</text>
         <text class="preview__btn" @tap="useSeal">用印章</text>
       </view>
-      <text class="preview__hint">不设照片时，头像由印字与印色生成</text>
+      <text class="preview__hint">不设照片时，头像取昵称首字与印色</text>
     </view>
 
     <view class="sec">
@@ -194,25 +181,6 @@ function save() {
           @input="onNickInput"
           @blur="onNickBlur"
         />
-      </view>
-    </view>
-
-    <view class="sec">
-      <text class="sec__title">印字</text>
-      <text class="sec__tip">默认取昵称首字，也可以点下面候选</text>
-      <view class="candidates">
-        <view
-          v-for="(c, idx) in sealCandidates"
-          :key="idx"
-          class="candidate"
-          :class="{ 'candidate--on': form.sealChar === c }"
-          @tap="pickSeal(c)"
-        >
-          <text
-            class="candidate__text"
-            :class="c.length > 1 ? 'candidate__text--two' : 'candidate__text--one'"
-          >{{ c }}</text>
-        </view>
       </view>
     </view>
 
@@ -299,13 +267,6 @@ function save() {
   color: $ink-2;
   letter-spacing: r(0.6);
 }
-.sec__tip {
-  display: block;
-  margin-top: r(4);
-  font-size: r(10.5);
-  color: $ink-3;
-}
-
 .field {
   margin-top: r(8);
   padding: 0 r(12);
@@ -317,40 +278,6 @@ function save() {
   height: r(42);
   font-size: r(14);
   color: $ink;
-}
-
-.candidates {
-  display: flex;
-  gap: r(8);
-  margin-top: r(10);
-}
-.candidate {
-  flex: none;
-  width: r(44);
-  height: r(44);
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: r(10);
-  background: $paper-2;
-  border: 1px solid $line;
-}
-.candidate--on {
-  border-color: $ink;
-}
-.candidate__text {
-  font-family: $serif;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  color: $ink;
-}
-.candidate__text--one {
-  font-size: r(18);
-}
-.candidate__text--two {
-  font-size: r(13);
 }
 
 .tones {

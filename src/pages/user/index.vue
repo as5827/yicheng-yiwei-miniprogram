@@ -9,7 +9,7 @@
  * 收藏、浏览、问答历史都是独立页面，不再用底部弹层：
  * 条目会越积越多，弹层里滚动和返回手势都不好用。
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import SIcon from '../../components/common/s-icon.vue'
 import SAvatar from '../../components/common/s-avatar.vue'
@@ -18,19 +18,33 @@ import { listConversations } from '../../services/ai'
 import { listPlaques } from '../../services/plaque'
 import type { BoundPlaque } from '../../services/types'
 import { useAppStore } from '../../stores/app'
+import { useCityStore } from '../../stores/city'
 import { useUserStore } from '../../stores/user'
 import { toast } from '../../utils/toast'
 
 const app = useAppStore()
 const userStore = useUserStore()
+const cityStore = useCityStore()
+
+/** 已点亮的城：城市足迹只列这些 */
+const litCities = computed(() => cityStore.list.filter((c) => c.enabled))
+/** 足迹印章色轮换：朱砂、赭石、青绿 */
+const SEAL_TONES = ['clay', 'ochre', 'celadon'] as const
 
 const sessions = ref(0)
 const plaques = ref(0)
 const latestPlaque = ref<BoundPlaque | null>(null)
 
+/** 头像印字固定为昵称首字 */
+const avatarChar = computed(() => {
+  const nick = userStore.me?.nickname || app.profile.nickname || ''
+  return nick.trim().slice(0, 1) || '香'
+})
+
 onShow(async () => {
-  if (!app.profile.nickname) app.loadProfile()
   await userStore.init()
+  await cityStore.init()
+  app.loadProfile()
   try {
     sessions.value = (await listConversations()).length
   } catch (e) {
@@ -50,11 +64,23 @@ function go(url: string) {
 }
 
 function editProfile() {
+  if (userStore.isGuest) return
   uni.navigateTo({ url: '/pages-sub/user/profile' })
+}
+
+/** 整卡点击：游客去登录，已登录去编辑资料 */
+function onProfileTap() {
+  if (userStore.isGuest) void toggleAuth()
+  else editProfile()
 }
 
 function openAbout() {
   uni.navigateTo({ url: '/pages-sub/about/index' })
+}
+
+function goCity(id: number) {
+  cityStore.selectManually(id)
+  uni.reLaunch({ url: '/pages/city/index' })
 }
 
 async function toggleAuth() {
@@ -63,7 +89,8 @@ async function toggleAuth() {
     toast(userStore.isGuest ? '当前环境不支持登录，仍是游客' : '已登录')
   } else {
     await userStore.signOut()
-    toast('已退出登录')
+    uni.removeStorageSync('launch:shown')
+    uni.reLaunch({ url: '/pages/launch/index' })
   }
 }
 
@@ -77,8 +104,8 @@ async function toggleAuth() {
       </view>
     </view>
 
-    <!-- 身份卡 -->
-    <view class="profile">
+    <!-- 身份卡：整行可点，右侧只留一个箭头，编辑与退出都进下层 -->
+    <view class="profile" @tap="onProfileTap">
       <view class="profile__avatar-wrap">
         <image
           v-if="userStore.me?.avatar"
@@ -88,25 +115,23 @@ async function toggleAuth() {
         />
         <SAvatar
           v-else
-          :char="app.profile.sealChar || '香'"
+          :char="userStore.isGuest ? '香' : avatarChar"
           :tone="app.profile.sealTone"
           :size="48"
         />
       </view>
       <view class="profile__body">
-        <text class="profile__name">{{ app.profile.nickname || userStore.me?.nickname || '游客' }}</text>
+        <text class="profile__name">{{ userStore.isGuest ? '游客' : (userStore.me?.nickname || '香友') }}</text>
         <text class="profile__sub">
           {{ userStore.isGuest ? '游客模式 · 登录后同步收藏与问答' : '已登录 · 记录会跟随账号' }}
         </text>
-        <text class="profile__serial">香友编号 {{ userStore.me?.serial ?? '--' }}</text>
+        <text v-if="!userStore.isGuest" class="profile__serial">香友编号 {{ userStore.me?.serial ?? '--' }}</text>
       </view>
       <view class="profile__actions">
-        <view class="profile__edit" @tap="editProfile">
-          <text class="profile__edit-text">编辑</text>
+        <view v-if="userStore.isGuest" class="profile__btn" @tap.stop="toggleAuth">
+          <text class="profile__btn-text">登录</text>
         </view>
-        <view class="profile__btn" @tap="toggleAuth">
-          <text class="profile__btn-text">{{ userStore.isGuest ? '登录' : '退出' }}</text>
-        </view>
+        <SIcon v-else name="chevron-right" :size="15" />
       </view>
     </view>
 
@@ -152,25 +177,21 @@ async function toggleAuth() {
     </view>
 
     <view class="group">
-      <text class="group__title">我的文化足迹</text>
+      <text class="group__title">我的城市足迹</text>
+      <text class="group__hint">已点亮 {{ litCities.length }} / 18 城</text>
     </view>
     <view class="rows">
-      <view class="row" @tap="go('/pages-sub/user/collections')">
-        <view class="row__icon"><SIcon name="bookmark" :size="17" /></view>
-        <text class="row__label">我的收藏</text>
-        <text class="row__hint">{{ userStore.collectionCount }} 条</text>
-        <SIcon name="chevron-right" :size="14" />
-      </view>
-      <view class="row" @tap="go('/pages-sub/user/history')">
-        <view class="row__icon"><SIcon name="history" :size="17" /></view>
-        <text class="row__label">浏览记录</text>
-        <text class="row__hint">{{ userStore.historyCount }} 条</text>
-        <SIcon name="chevron-right" :size="14" />
-      </view>
-      <view class="row" @tap="go('/pages-sub/ai/history')">
-        <view class="row__icon"><SIcon name="ask" :size="17" /></view>
-        <text class="row__label">问答历史</text>
-        <text class="row__hint">{{ sessions }} 次</text>
+      <view
+        class="row"
+        v-for="(c, i) in litCities"
+        :key="c.id"
+        @tap="goCity(c.id)"
+      >
+        <view class="row__seal" :class="'row__seal--' + SEAL_TONES[i % SEAL_TONES.length]">{{
+          c.name.slice(0, 1)
+        }}</view>
+        <text class="row__label">{{ c.name }}</text>
+        <text class="row__hint">{{ c.subtitle }}</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
     </view>
@@ -211,7 +232,7 @@ async function toggleAuth() {
   margin: r(18) $gap-page 0;
   padding: r(14);
   border-radius: $radius-card;
-  background: $paper-3;
+  background: $paper-2;
   border: 1px solid $line;
   box-shadow: $shadow-card;
 }
@@ -267,15 +288,6 @@ async function toggleAuth() {
   display: flex;
   align-items: center;
 }
-.profile__edit {
-  margin-right: r(4);
-  padding: r(6) r(4);
-}
-.profile__edit-text {
-  font-size: r(11.5);
-  font-weight: 600;
-  color: $ink-2;
-}
 .profile__btn {
   flex: none;
   padding: r(6) r(13);
@@ -296,8 +308,9 @@ async function toggleAuth() {
   margin: r(14) $gap-page 0;
   padding: r(15) r(14);
   border-radius: $radius-card;
-  border: 1px solid $line;
-  background: $clay-soft;
+  border: 1px solid $clay;
+  background: $clay;
+  box-shadow: 0 r(3) 0 rgba(141, 42, 34, 0.45);
   overflow: hidden;
 }
 .case__art {
@@ -306,8 +319,7 @@ async function toggleAuth() {
   top: r(-20);
   width: r(126);
   height: r(126);
-  mix-blend-mode: multiply;
-  opacity: 0.9;
+  opacity: 0.22;
 }
 .case__body {
   position: relative;
@@ -320,7 +332,7 @@ async function toggleAuth() {
   display: block;
   font-size: $fs-caption;
   letter-spacing: r(0.8);
-  color: $ink-2;
+  color: rgba($paper, 0.85);
 }
 .case__count {
   display: flex;
@@ -332,20 +344,20 @@ async function toggleAuth() {
   font-size: r(28);
   font-weight: 700;
   line-height: 1.15;
-  color: $clay;
+  color: $paper-2;
 }
 .case__unit {
   margin-left: r(3);
   font-family: $serif;
   font-size: r(13);
-  color: $ink-2;
+  color: rgba($paper, 0.85);
 }
 .case__meta {
   display: block;
   margin-top: r(4);
   font-size: r(10.5);
   line-height: 1.45;
-  color: $ink-2;
+  color: rgba($paper, 0.85);
 }
 .case__manage {
   position: relative;
@@ -355,14 +367,14 @@ async function toggleAuth() {
   align-items: center;
   padding: r(6) r(10);
   border-radius: $radius-pill;
-  background: $paper-2;
-  border: 1px solid $line;
+  background: rgba($paper, 0.92);
+  border: 1px solid rgba($paper, 0.92);
 }
 .case__manage-text {
   margin-right: r(2);
   font-size: r(10.5);
   font-weight: 600;
-  color: $ink-2;
+  color: $clay;
 }
 .stats {
   display: flex;
@@ -403,6 +415,9 @@ async function toggleAuth() {
 }
 
 .group {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   padding: r(16) $gap-page r(7);
 }
 .group__title {
@@ -412,12 +427,18 @@ async function toggleAuth() {
   letter-spacing: r(1);
   color: $ink;
 }
+.group__hint {
+  font-size: r(11);
+  font-family: $serif;
+  color: $ink-3;
+}
 .rows {
   margin: r(12) $gap-page 0;
   border-radius: $radius-card;
   overflow: hidden;
   background: $paper-2;
   border: 1px solid $line;
+  box-shadow: $shadow-card;
 }
 .group + .rows {
   margin-top: 0;
@@ -435,11 +456,34 @@ async function toggleAuth() {
   width: r(26);
   height: r(26);
   border-radius: r(8);
-  background: $paper-3;
+  background: $celadon-soft;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
+}
+.row__seal {
+  width: r(30);
+  height: r(30);
+  border-radius: r(6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-family: $serif;
+  font-size: r(14);
+  font-weight: 700;
+  color: $paper-2;
+  transform: rotate(-3deg);
+}
+.row__seal--clay {
+  background: $clay;
+}
+.row__seal--ochre {
+  background: $ochre;
+}
+.row__seal--celadon {
+  background: $celadon;
 }
 .row__label {
   flex: 1;

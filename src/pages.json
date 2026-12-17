@@ -1,6 +1,10 @@
 {
   "pages": [
     {
+      "path": "pages/launch/index",
+      "style": { "navigationStyle": "custom", "backgroundColor": "#fffbf2" }
+    },
+    {
       "path": "pages/culture/index",
       "style": {
         "navigationStyle": "custom",

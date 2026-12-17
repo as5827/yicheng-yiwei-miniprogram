@@ -115,10 +115,7 @@ function goCulture() {
     <block v-else-if="city">
       <!-- 城市简介 -->
       <view class="intro">
-        <view
-          class="intro__accent"
-          :style="folio ? { backgroundColor: folio.color } : {}"
-        />
+        <view class="intro__accent" />
         <view class="intro__head">
           <view class="intro__title">
             <text class="intro__name">{{ city.name }}</text>
@@ -243,7 +240,7 @@ function goCulture() {
 }
 .intro__accent {
   height: r(4);
-  background: $line;
+  background: $celadon;
 }
 .intro__head {
   display: flex;
@@ -260,7 +257,7 @@ function goCulture() {
   font-size: r(23);
   font-weight: 700;
   line-height: 1.25;
-  letter-spacing: r(2);
+  letter-spacing: r(1);
   color: $ink;
 }
 .intro__sub {
@@ -268,7 +265,7 @@ function goCulture() {
   margin-top: r(4);
   font-size: $fs-note;
   letter-spacing: r(0.5);
-  color: $clay;
+  color: $celadon;
 }
 .intro__emblem {
   width: r(62);
@@ -287,7 +284,7 @@ function goCulture() {
   width: 100%;
   height: 100%;
   display: block;
-  mix-blend-mode: multiply;
+  opacity: 0.62;
 }
 .intro__symbol {
   font-family: $serif;
@@ -368,6 +365,7 @@ function goCulture() {
   overflow: hidden;
   background: $paper-2;
   border: 1px solid $line;
+  box-shadow: $shadow-card;
 }
 
 .enter {
