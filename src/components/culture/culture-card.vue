@@ -56,7 +56,7 @@ const emit = defineEmits<{ (e: 'open', id: string): void }>()
   border-radius: $radius-lg;
   overflow: hidden;
   background: $paper-2;
-  border: 1px solid rgba(171, 98, 54, 0.2);
+  border: 1px solid $line;
   box-shadow: $shadow-card;
 }
 .fc__cover {
@@ -85,13 +85,13 @@ const emit = defineEmits<{ (e: 'open', id: string): void }>()
   left: r(12);
   top: r(12);
   padding: r(3) r(9);
-  border-radius: 0;
-  background: #a93427;
+  border-radius: r(4);
+  background: $clay;
   box-shadow: 0 r(2) r(9) rgba(80, 37, 22, 0.12);
 }
 .fc__badge-text {
   font-size: r(10);
-  color: #fff1d5;
+  color: $ink-inverse;
   letter-spacing: r(0.5);
 }
 .fc__body {
@@ -140,7 +140,7 @@ const emit = defineEmits<{ (e: 'open', id: string): void }>()
   align-items: flex-start;
   padding: r(14) r(13);
   border-bottom: 1px solid $line-2;
-  background: #fff8e9;
+  background: $paper-2;
 }
 .rc:last-child {
   border-bottom: none;
@@ -181,7 +181,7 @@ const emit = defineEmits<{ (e: 'open', id: string): void }>()
 .rc__illo {
   width: r(76);
   height: r(76);
-  border-radius: r(3);
+  border-radius: $radius-sm;
   display: flex;
   align-items: center;
   justify-content: center;

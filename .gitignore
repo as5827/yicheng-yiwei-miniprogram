@@ -12,6 +12,11 @@ shots/
 # tools/render 下是 make-assets 生成的中间页，不用提交
 tools/render/
 
+# 设计预览图与本地 H5 截图脚本，不入库
+design/
+tools/preview-h5.mjs
+tools/shoot-h5.mjs
+
 # 日志
 logs
 *.log

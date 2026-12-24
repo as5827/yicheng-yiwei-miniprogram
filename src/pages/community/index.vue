@@ -1,14 +1,15 @@
 <script setup lang="ts">
 /**
- * 社群（消息列表）。
+ * 香友（消息列表）。
  *
- * 只承载好友与群聊：上面是「问牌牌」入口与「香友」管理入口，
+ * 只承载好友与群聊：上面是「香友」管理入口，
  * 下面是会话列表——牌牌团队是固定第一条，其余来自 chat.listRooms。
  * 问答记录不在这里，统一走问牌牌里的历史页。
  */
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import SIcon from '../../components/common/s-icon.vue'
+import SAvatar from '../../components/common/s-avatar.vue'
 import STabBar from '../../components/common/s-tabbar.vue'
 import SSkeleton from '../../components/common/s-skeleton.vue'
 import SEmpty from '../../components/common/s-empty.vue'
@@ -70,12 +71,13 @@ function openRoom(room: Room) {
   uni.navigateTo({ url: `/pages-sub/chat/room?id=${room.id}` })
 }
 
-function goAsk() {
-  uni.navigateTo({ url: '/pages/ai/index' })
-}
-
 function goTeam() {
   uni.navigateTo({ url: '/pages-sub/ai/team' })
+}
+
+/** 置顶入口：问牌牌 AI 问答（已从底部导航隐藏，从这里进） */
+function goAsk() {
+  uni.navigateTo({ url: '/pages/ai/index' })
 }
 
 function goFriends() {
@@ -121,20 +123,8 @@ function markRoomRead(room: Room) {
     <view class="head" :style="{ paddingTop: app.system.statusBarHeight + 'px' }">
       <view class="head__inner">
         <text class="head__title">社群</text>
-        <text class="head__sub">香友与答疑</text>
+        <text class="head__sub">香友与群聊</text>
       </view>
-    </view>
-
-    <!-- 问牌牌：功能入口放在列表上面，不占会话位 -->
-    <view class="ask" @tap="goAsk">
-      <view class="ask__mark">
-        <SIcon name="spark" :size="17" />
-      </view>
-      <view class="ask__body">
-        <text class="ask__title">问牌牌</text>
-        <text class="ask__sub">河南文化导览助手 · 只答河南的事，有出处</text>
-      </view>
-      <SIcon name="chevron-right" :size="14" />
     </view>
 
     <!-- 香友管理入口：好友与申请都在这一页 -->
@@ -159,11 +149,23 @@ function markRoomRead(room: Room) {
 
     <block v-else>
       <view class="list">
+        <!-- 置顶：问牌牌 AI 问答，不进会话排序、不显示未读角标 -->
+        <view class="row" @tap="goAsk">
+          <SAvatar char="问" tone="ochre" :size="40" />
+          <view class="row__body">
+            <view class="row__top">
+              <text class="row__title">问牌牌</text>
+            </view>
+            <view class="row__bottom">
+              <text class="row__preview">河南文化 AI 问答</text>
+            </view>
+          </view>
+          <view class="row__arrow"><SIcon name="chevron-right" :size="14" /></view>
+        </view>
+
         <!-- 官方账号固定第一条，形态对齐微信里的「微信团队」 -->
         <view class="row" @tap="goTeam">
-          <view class="avatar avatar--team">
-            <text class="avatar__text">牌</text>
-          </view>
+          <SAvatar char="牌" tone="clay" :size="40" />
           <view class="row__body">
             <view class="row__top">
               <text class="row__title">牌牌团队</text>
@@ -183,8 +185,11 @@ function markRoomRead(room: Room) {
           @tap="openRoom(r)"
           @longpress="markRoomRead(r)"
         >
-          <view class="avatar" :class="{ 'avatar--group': r.type === 'group' }">
-            <text class="avatar__text">{{ r.type === 'group' ? '群' : r.name.slice(0, 1) }}</text>
+          <view class="avatar-wrap">
+            <SAvatar :char="r.type === 'group' ? '群' : r.name.slice(0, 1)" :size="40" />
+            <view v-if="unread(r)" class="badge badge--avatar">
+              <text class="badge__text">{{ unread(r) > 99 ? '99+' : unread(r) }}</text>
+            </view>
           </view>
           <view class="row__body">
             <view class="row__top">
@@ -193,9 +198,6 @@ function markRoomRead(room: Room) {
             </view>
             <view class="row__bottom">
               <text class="row__preview">{{ preview(r) }}</text>
-              <view v-if="unread(r)" class="badge badge--inline">
-                <text class="badge__text">{{ unread(r) > 99 ? '99+' : unread(r) }}</text>
-              </view>
             </view>
           </view>
         </view>
@@ -225,7 +227,7 @@ function markRoomRead(room: Room) {
 
 <style lang="scss" scoped>
 .page {
-  padding-bottom: r(80);
+  padding-bottom: r(120);
 }
 
 .head__inner {
@@ -234,11 +236,11 @@ function markRoomRead(room: Room) {
   flex-direction: column;
 }
 
-/* 问牌牌与香友入口 */
+/* 香友入口 */
 .ask {
   display: flex;
   align-items: center;
-  margin: r(4) $gap-page 0;
+  margin: r(18) $gap-page 0;
   padding: r(12) r(13);
   border-radius: $radius-card;
   background: $paper-2;
@@ -246,7 +248,6 @@ function markRoomRead(room: Room) {
   box-shadow: $shadow-card;
 }
 .ask--plain {
-  margin-top: r(10);
   box-shadow: none;
 }
 .ask__mark {
@@ -302,38 +303,22 @@ function markRoomRead(room: Room) {
 .row:last-child {
   border-bottom: none;
 }
-.avatar {
+.avatar-wrap {
+  position: relative;
   width: r(40);
   height: r(40);
-  border-radius: r(10);
-  background: $clay-soft;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex: none;
-}
-.avatar__text {
-  font-family: $serif;
-  font-size: r(17);
-  font-weight: 700;
-  color: $clay;
-}
-.avatar--team {
-  background: $clay;
-}
-.avatar--team .avatar__text {
-  color: $ink-inverse;
-}
-.avatar--group {
-  background: $paper-3;
-}
-.avatar--group .avatar__text {
-  color: $ink-2;
 }
 .row__body {
   flex: 1;
   min-width: 0;
   margin-left: r(10);
+}
+.row__arrow {
+  flex: none;
+  margin-left: r(8);
+  display: flex;
+  align-items: center;
 }
 .row__top {
   display: flex;
@@ -378,8 +363,11 @@ function markRoomRead(room: Room) {
   align-items: center;
   justify-content: center;
 }
-.badge--inline {
-  margin-left: r(6);
+.badge--avatar {
+  position: absolute;
+  top: -4rpx;
+  right: -4rpx;
+  margin-left: 0;
 }
 .badge__text {
   font-size: r(9);

@@ -8,17 +8,17 @@
  * 这里不提供选城弹层，选城是一个独立页面：
  * 定位失败、省外、想换城三种场景共用同一个入口，逻辑只写一遍。
  */
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import SIcon from '../../components/common/s-icon.vue'
 import STabBar from '../../components/common/s-tabbar.vue'
 import SSkeleton from '../../components/common/s-skeleton.vue'
 import SError from '../../components/common/s-error.vue'
 import SEmpty from '../../components/common/s-empty.vue'
-import FolioStrip from '../../components/city/folio-strip.vue'
 import AttractionCard from '../../components/city/attraction-card.vue'
 import RouteCard from '../../components/city/route-card.vue'
 import { getAttractions, getCity, getRoutes } from '../../services/city'
+import { atlas } from '../../services/atlas'
 import type { Attraction, City, CityRoute } from '../../services/types'
 import { useAppStore } from '../../stores/app'
 import { useCityStore } from '../../stores/city'
@@ -32,6 +32,9 @@ const attractions = ref<Attraction[]>([])
 const routes = ref<CityRoute[]>([])
 const loading = ref(true)
 const error = ref('')
+
+/** 当前城市在图鉴里的代表色、文化符号与纹样，用来统一结构里的地域识别 */
+const folio = computed(() => atlas.find((a) => a.name === city.value?.name) ?? null)
 
 async function load() {
   const id = cityStore.current.id
@@ -92,13 +95,12 @@ function goCulture() {
           <text class="head__sub">跟着香牌，走进街巷</text>
         </view>
         <view class="switch" @tap="goSelect">
-          <text class="switch__text">切换</text>
+          <text class="switch__text">切换城市</text>
           <SIcon name="chevron-right" :size="12" />
         </view>
       </view>
     </view>
 
-    <FolioStrip />
     <view v-if="loading" class="pad">
       <SSkeleton variant="line" :height="120" />
       <view class="gap" />
@@ -111,27 +113,46 @@ function goCulture() {
     <block v-else-if="city">
       <!-- 城市简介 -->
       <view class="intro">
+        <view class="intro__accent" />
         <view class="intro__head">
-          <text class="intro__name">{{ city.name }}</text>
-          <image class="intro__illo" src="/static/illos/mountain.png" mode="aspectFit" />
+          <view class="intro__title">
+            <text class="intro__name">{{ city.name }}</text>
+            <text class="intro__sub">{{ city.subtitle }}</text>
+          </view>
+          <view
+            class="intro__emblem"
+            :style="folio ? { backgroundColor: folio.color } : {}"
+          >
+            <image
+              v-if="folio?.art"
+              class="intro__art"
+              :src="`/static/scent/${folio.art}.jpg`"
+              mode="aspectFill"
+            />
+            <text v-else class="intro__symbol">{{ folio?.symbol || city.name.slice(0, 1) }}</text>
+          </view>
         </view>
-        <text class="intro__sub">{{ city.subtitle }}</text>
+        <view v-if="folio" class="intro__symbol-line">
+          <text class="intro__symbol-label">城市符号</text>
+          <text class="intro__symbol-value">{{ folio.symbol }}</text>
+        </view>
         <text class="intro__text">{{ city.intro }}</text>
         <view class="tags">
           <text v-for="t in city.tags" :key="t" class="tag">{{ t }}</text>
         </view>
-      </view>
-
-      <view class="source">
-        <SIcon name="pin" :size="12" />
-        <text class="source__text">当前城市来源：{{ cityStore.sourceLabel }}</text>
-        <text
-          v-if="cityStore.canUseRecommended"
-          class="source__reset"
-          @tap="cityStore.useRecommended()"
-        >
-          回到 {{ cityStore.recommended?.name }}
-        </text>
+        <view class="intro__foot">
+          <view class="intro__source">
+            <SIcon name="pin" :size="12" />
+            <text class="intro__source-text">当前城市来源：{{ cityStore.sourceLabel }}</text>
+          </view>
+          <text
+            v-if="cityStore.canUseRecommended"
+            class="intro__reset"
+            @tap="cityStore.useRecommended()"
+          >
+            回到 {{ cityStore.recommended?.name }}
+          </text>
+        </view>
       </view>
 
       <!-- 城之胜 -->
@@ -207,67 +228,132 @@ function goCulture() {
 }
 
 .intro {
-  margin: r(22) $gap-page 0;
-  padding: r(16);
+  position: relative;
+  margin: r(18) $gap-page 0;
   border-radius: $radius-card;
-  background: linear-gradient(145deg, #fff8e9 0%, #f3dfbf 100%);
-  border: 1px solid #e2c89f;
+  background: $paper-2;
+  border: 1px solid $line;
   box-shadow: $shadow-card;
+  overflow: hidden;
+}
+.intro__accent {
+  height: r(4);
+  background: $celadon;
 }
 .intro__head {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  padding: r(14) r(15) 0;
+}
+.intro__title {
+  flex: 1;
+  min-width: 0;
 }
 .intro__name {
+  display: block;
   font-family: $serif;
-  font-size: r(24);
+  font-size: r(23);
   font-weight: 700;
-  letter-spacing: r(2);
+  line-height: 1.25;
+  letter-spacing: r(1);
   color: $ink;
-}
-.intro__illo {
-  width: r(56);
-  height: r(56);
-  opacity: 1;
-  filter: drop-shadow(0 r(3) r(4) rgba(99, 51, 26, 0.15));
 }
 .intro__sub {
   display: block;
-  margin-top: r(-2);
-  font-size: r(11.5);
-  color: $clay;
+  margin-top: r(4);
+  font-size: $fs-note;
   letter-spacing: r(0.5);
+  color: $celadon;
+}
+.intro__emblem {
+  width: r(62);
+  height: r(62);
+  flex: none;
+  margin-left: r(12);
+  border-radius: r(10);
+  border: 1px solid $line;
+  background: $paper-3;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.intro__art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0.62;
+}
+.intro__symbol {
+  font-family: $serif;
+  font-size: r(20);
+  font-weight: 700;
+  color: $ink;
+  line-height: 1;
+}
+.intro__symbol-line {
+  display: flex;
+  align-items: center;
+  margin: r(12) r(15) 0;
+  padding: r(6) r(9);
+  border-radius: r(7);
+  background: $paper-4;
+}
+.intro__symbol-label {
+  flex: none;
+  font-size: $fs-caption;
+  letter-spacing: r(0.5);
+  color: $ink-3;
+}
+.intro__symbol-value {
+  flex: 1;
+  min-width: 0;
+  margin-left: r(8);
+  font-family: $serif;
+  font-size: $fs-note;
+  font-weight: 600;
+  color: $ink;
+  @include clamp(1);
 }
 .intro__text {
   display: block;
-  margin-top: r(9);
-  font-size: r(12.5);
+  margin: r(11) r(15) 0;
+  font-size: $fs-body;
   line-height: 1.85;
   color: $ink-2;
 }
 .tags {
   display: flex;
   flex-wrap: wrap;
-  margin-top: r(11);
+  margin: r(11) r(15) 0;
 }
 .tags .tag {
   margin: 0 r(6) r(6) 0;
 }
-
-.source {
+.intro__foot {
   display: flex;
   align-items: center;
-  padding: r(10) $gap-page 0;
+  margin-top: r(6);
+  padding: r(9) r(15);
+  border-top: 1px solid $line-2;
+  background: $paper-4;
 }
-.source__text {
+.intro__source {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.intro__source-text {
   margin-left: r(4);
-  font-size: r(10.5);
+  font-size: $fs-caption;
   color: $ink-3;
+  @include clamp(1);
 }
-.source__reset {
-  margin-left: auto;
-  font-size: r(10.5);
+.intro__reset {
+  flex: none;
+  margin-left: r(8);
+  font-size: $fs-caption;
   color: $clay;
 }
 
@@ -277,6 +363,7 @@ function goCulture() {
   overflow: hidden;
   background: $paper-2;
   border: 1px solid $line;
+  box-shadow: $shadow-card;
 }
 
 .enter {
@@ -286,13 +373,13 @@ function goCulture() {
   margin: r(20) $gap-page 0;
   padding: r(11);
   border-radius: $radius-pill;
-  border: 1px solid rgba(187, 56, 38, 0.28);
-  background: $clay;
+  border: 1px solid $line;
+  background: $paper-2;
 }
 .enter__text {
   margin-right: r(4);
   font-size: r(12);
-  color: #fff5df;
+  color: $ink;
 }
 
 .foot {

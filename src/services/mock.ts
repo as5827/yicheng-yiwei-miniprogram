@@ -10,9 +10,10 @@
  *   3. 会话、收藏、浏览记录都按当前身份存本地，换账号读不到上一个人的数据。
  */
 
-import { getAuth, saveAuth, userSerial } from '../platform/auth'
+import { getAuth, saveAuth, userSerial, WECHAT_LOCAL_ID } from '../platform/auth'
 import { storage } from '../platform/storage'
-import { ensureDemoSession } from './mock-session'
+import { ensureDemoSession, switchActiveUser } from './mock-session'
+import { getAccount, upsertAccount, ensureWechatAccount } from './accounts'
 import {
   articles,
   attractions,
@@ -194,6 +195,16 @@ export async function getCultures(
   }
 }
 
+/** 香文化页固定更新帖：省级通用内容，按时间倒序取前 N 条，不挂城市 */
+export async function getHomePosts(limit = 6): Promise<ArticleListItem[]> {
+  await delay()
+  return articles
+    .filter((a) => a.cityId === null)
+    .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1))
+    .slice(0, limit)
+    .map(toListItem)
+}
+
 export async function getCulture(id: string): Promise<Article> {
   await delay()
   const hit = articles.find((a) => a.id === id)
@@ -256,11 +267,14 @@ const scentStories = [
   }
 ]
 
-/** 检索：先按城市范围过滤，再按关键词打分，取前两条 */
+/**
+ * 检索：cityId 为 null 表示只判到省一级（河南全省资料全过一遍）；
+ * 指定 cityId 时收窄成「省级通用 + 该城」，再按关键词打分取前两条。
+ */
 function retrieve(question: string, cityId: number | null) {
   const q = question.toLowerCase()
   return [...knowledge, ...scentStories]
-    .filter((k) => k.cityId === null || k.cityId === cityId)
+    .filter((k) => cityId === null || k.cityId === null || k.cityId === cityId)
     .map((k) => {
       let score = 0
       for (const kw of k.keywords) {
@@ -372,22 +386,55 @@ export async function submitFeedback(messageKey: string, rating: FeedbackRating)
 export async function getMe(): Promise<Me> {
   await sleep(80)
   const auth = getAuth()
-  // 游客态仍用设备标识派生编号；登录/演示账号用固定编号，好友按编号才搜得到
-  const demo = auth.isGuest ? null : ensureDemoSession()
+  if (auth.isGuest) {
+    return {
+      id: auth.userId,
+      nickname: auth.nickname,
+      avatar: auth.avatar,
+      isGuest: true,
+      serial: userSerial(auth.userId)
+    }
+  }
+  if (auth.userId === WECHAT_LOCAL_ID) {
+    // 微信登录：建档并把当前账号落到微信本地账号
+    ensureWechatAccount()
+    switchActiveUser(WECHAT_LOCAL_ID)
+  } else {
+    ensureDemoSession()
+  }
+  const current = getAuth()
+  const acc = getAccount(current.userId) ?? ensureWechatAccount()
   return {
-    id: auth.userId,
-    nickname: auth.nickname,
-    avatar: auth.avatar,
-    isGuest: auth.isGuest,
-    serial: demo ? demo.serial : userSerial(auth.userId),
-    joinedAt: auth.isGuest ? undefined : '2026-11-30'
+    id: acc.id,
+    nickname: acc.nickname,
+    avatar: acc.avatar,
+    isGuest: false,
+    serial: acc.serial,
+    joinedAt: acc.joinedAt,
+    phone: acc.phone,
+    gender: acc.gender,
+    birthday: acc.birthday
   }
 }
 
-export async function updateMe(patch: { nickname?: string; avatar?: string }): Promise<Me> {
+export async function updateMe(patch: {
+  nickname?: string
+  avatar?: string
+  phone?: string
+  gender?: string
+  birthday?: string
+  sealChar?: string
+  sealTone?: string
+}): Promise<Me> {
   await sleep(150)
   const auth = getAuth()
-  saveAuth({ ...auth, ...patch })
+  if (auth.isGuest) {
+    saveAuth({ ...auth, nickname: patch.nickname ?? auth.nickname, avatar: patch.avatar ?? auth.avatar })
+    return getMe()
+  }
+  upsertAccount(auth.userId, patch)
+  const acc = getAccount(auth.userId)
+  saveAuth({ ...auth, nickname: acc?.nickname ?? auth.nickname, avatar: acc?.avatar ?? auth.avatar })
   return getMe()
 }
 

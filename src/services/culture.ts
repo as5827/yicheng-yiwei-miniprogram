@@ -9,6 +9,10 @@ import { http } from './http'
 import * as mock from './mock'
 import type { Article, ArticleListItem, Category, HomeData, Overview, Paged } from './types'
 
+export const getHomePosts: (limit?: number) => Promise<ArticleListItem[]> = USE_MOCK
+  ? mock.getHomePosts
+  : () => http.get<ArticleListItem[]>('/home/posts')
+
 export const getHome: (cityId: number) => Promise<HomeData> = USE_MOCK
   ? mock.getHome
   : (cityId) => http.get<HomeData>('/home', { cityId })

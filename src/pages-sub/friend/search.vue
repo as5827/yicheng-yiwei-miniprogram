@@ -8,6 +8,7 @@
 import { ref } from 'vue'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
+import SAvatar from '../../components/common/s-avatar.vue'
 import { searchBySerial, sendRequest } from '../../services/friend'
 import type { Friend } from '../../services/types'
 import { errorText } from '../../utils/error'
@@ -99,9 +100,7 @@ async function submit() {
     </text>
 
     <view v-if="result" class="card">
-      <view class="seal">
-        <text class="seal__text">{{ result.seal }}</text>
-      </view>
+      <SAvatar :char="result.seal" tone="clay" :size="42" />
       <view class="card__body">
         <text class="card__name">{{ result.name }}</text>
         <text class="card__meta">{{ result.serial }} · {{ result.cityName }}</text>
@@ -218,22 +217,6 @@ async function submit() {
   background: $paper-2;
   border: 1px solid $line;
   box-shadow: $shadow-card;
-}
-.seal {
-  width: r(42);
-  height: r(42);
-  border-radius: r(11);
-  background: $clay;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.seal__text {
-  font-family: $serif;
-  font-size: r(19);
-  font-weight: 700;
-  color: $ink-inverse;
 }
 .card__body {
   flex: 1;

@@ -21,6 +21,9 @@ export interface AuthState {
 const SESSION_KEY = 'session'
 const DEVICE_KEY = 'device-id'
 
+/** 本机微信账号的固定标识：纯前端拿不到 openid，先用它记住这台设备上的微信账号 */
+export const WECHAT_LOCAL_ID = 'u_wechat_local'
+
 let current: AuthState | null = null
 
 const randomId = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 10)}`
@@ -78,11 +81,18 @@ function requestPlatformCode(): Promise<string> {
 /** H5 走游客态：方案里写明 H5 只保存本地标识，能看内容、不能收藏 */
 export async function login(nickname = '微信用户'): Promise<AuthState> {
   const code = await requestPlatformCode()
+  // 没有平台凭证（H5）仍是游客
+  if (!code) {
+    const g = guestState()
+    saveAuth(g)
+    return g
+  }
+  // 小程序视为微信登录：固定到本机微信账号，档案由 accounts 层维护
   const state: AuthState = {
-    userId: code ? `u_${code.slice(0, 12)}` : deviceId(),
+    userId: WECHAT_LOCAL_ID,
     nickname,
-    isGuest: !code,
-    token: code ? `demo_${Date.now()}` : '',
+    isGuest: false,
+    token: `demo_${WECHAT_LOCAL_ID}`,
     avatar: ''
   }
   saveAuth(state)

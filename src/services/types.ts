@@ -166,6 +166,12 @@ export interface Me {
   serial: string
   /** 注册时间，游客为空 */
   joinedAt?: string
+  /** 手机号（本地档案，可选） */
+  phone?: string
+  /** 性别（本地档案，可选） */
+  gender?: string
+  /** 生日 YYYY-MM-DD（本地档案，可选） */
+  birthday?: string
 }
 
 export interface HistoryItem {

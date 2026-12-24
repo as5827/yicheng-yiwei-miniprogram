@@ -1,25 +1,44 @@
 <script setup lang="ts">
-import { onUnmounted, ref } from 'vue'
+import { onUnmounted, ref, watch } from 'vue'
 import { onHide } from '@dcloudio/uni-app'
 import { toast } from '../../utils/toast'
-const props = defineProps<{ src: string }>()
+const props = defineProps<{ src: string; active?: boolean }>()
+const emit = defineEmits<{ (e: 'state', playing: boolean): void }>()
 const playing = ref(false)
 let player: UniApp.InnerAudioContext | undefined
+
+function setPlaying(v: boolean) {
+  if (playing.value === v) return
+  playing.value = v
+  emit('state', v)
+}
+
+// 轮播里同屏存在多份播放器，切走的那张要停下来
+watch(
+  () => props.active,
+  (v) => {
+    if (v === false && playing.value) player?.pause()
+  }
+)
+
 function toggle() {
   if (!player) {
     player = uni.createInnerAudioContext()
     player.src = props.src
     player.onPlay(() => {
-      playing.value = true
+      setPlaying(true)
     })
     player.onPause(() => {
-      playing.value = false
+      setPlaying(false)
     })
     player.onEnded(() => {
-      playing.value = false
+      setPlaying(false)
+    })
+    player.onStop(() => {
+      setPlaying(false)
     })
     player.onError(() => {
-      playing.value = false
+      setPlaying(false)
       toast('讲解暂时无法播放')
     })
   }
@@ -28,6 +47,12 @@ function toggle() {
 }
 onHide(() => player?.pause())
 onUnmounted(() => player?.destroy())
+
+/** 父级切图时主动叫停 */
+function pause() {
+  if (playing.value) player?.pause()
+}
+defineExpose({ pause })
 </script>
 <template>
   <view class="listen" @tap.stop="toggle" role="button">

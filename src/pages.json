@@ -1,6 +1,10 @@
 {
   "pages": [
     {
+      "path": "pages/launch/index",
+      "style": { "navigationStyle": "custom", "backgroundColor": "#fffbf2" }
+    },
+    {
       "path": "pages/culture/index",
       "style": {
         "navigationStyle": "custom",
@@ -50,6 +54,14 @@
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
         {
+          "path": "culture/list",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "topic/index",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
           "path": "plaque/list",
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
@@ -90,11 +102,39 @@
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
         {
+          "path": "user/switch-account",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "user/profile",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
           "path": "user/collections",
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
         {
           "path": "user/history",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "user/cities",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "user/feedback",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "about/index",
+          "style": { "navigationBarTitleText": "关于", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "legal/agreement",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "legal/privacy",
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
         {
