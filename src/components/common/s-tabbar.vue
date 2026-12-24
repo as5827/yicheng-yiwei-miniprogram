@@ -10,19 +10,14 @@ import SIcon from './s-icon.vue'
 defineProps<{ current: 'culture' | 'city' | 'community' | 'user' }>()
 
 const tabs = [
-  { key: 'culture', label: '发现', icon: 'home', path: '/pages/culture/index' },
-  { key: 'city', label: '城市', icon: 'city', path: '/pages/city/index' },
-  { key: 'ask', label: '问牌牌', icon: 'ask', path: '/pages/ai/index' },
-  { key: 'community', label: '香友', icon: 'community', path: '/pages/community/index' },
+  { key: 'culture', label: '香文化', icon: 'home', path: '/pages/culture/index' },
+  { key: 'city', label: '城市', icon: 'city', path: '/pages-sub/city/atlas' },
+  { key: 'community', label: '社群', icon: 'community', path: '/pages/community/index' },
   { key: 'user', label: '我的', icon: 'me', path: '/pages/user/index' }
 ] as const
 
 function navigate(key: string, path: string, current: string) {
   if (key === current) return
-  if (key === 'ask') {
-    uni.navigateTo({ url: path })
-    return
-  }
   // reLaunch 会清掉页面栈，来回切不叠页
   uni.reLaunch({ url: path })
 }
@@ -34,12 +29,11 @@ function navigate(key: string, path: string, current: string) {
       v-for="t in tabs"
       :key="t.key"
       class="tab"
-      :class="{ on: current === t.key, ask: t.key === 'ask' }"
+      :class="{ on: current === t.key }"
       @tap="navigate(t.key, t.path, current)"
     >
-      <view v-if="t.key !== 'ask'" class="tab__dot" />
-      <view v-if="t.key === 'ask'" class="orb"><text class="orb__text">问</text></view>
-      <view v-if="t.key !== 'ask'" class="tab__icon">
+      <view class="tab__dot" />
+      <view class="tab__icon">
         <SIcon :name="t.icon" :size="22" :active="current === t.key" />
       </view>
       <text class="tab__label">{{ t.label }}</text>
@@ -101,35 +95,6 @@ function navigate(key: string, path: string, current: string) {
   letter-spacing: r(0.5);
 }
 .tab.on .tab__label {
-  color: $celadon;
-  font-weight: 700;
-}
-.orb {
-  margin-top: r(-18);
-  width: r(46);
-  height: r(46);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: $clay;
-  box-shadow: 0 0 0 r(4) $paper-2;
-}
-.orb__text {
-  color: $paper;
-  font-family: $brush;
-  font-weight: bold;
-  font-size: r(25);
-  line-height: 1;
-}
-.tab.on .orb {
-  box-shadow: 0 0 0 r(4) $paper-2, 0 0 0 r(6) $clay-soft;
-}
-.ask .tab__label {
-  color: $ink-2;
-  font-weight: 600;
-}
-.ask.on .tab__label {
   color: $celadon;
   font-weight: 700;
 }

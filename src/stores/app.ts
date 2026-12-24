@@ -10,6 +10,7 @@ import { defineStore } from 'pinia'
 import { getAuth, initAuth, login as platformLogin, logout as platformLogout, type AuthState } from '../platform/auth'
 import { USE_MOCK } from '../services/config'
 import { ensureDemoSession } from '../services/mock-session'
+import { getAccount, upsertAccount } from '../services/accounts'
 import { shareCapability, type ShareCapability } from '../platform/share'
 
 export type PlatformName = 'weixin' | 'alipay' | 'h5' | 'other'
@@ -22,22 +23,11 @@ export interface UserProfile {
   sealTone: SealTone
 }
 
-const PROFILE_KEY = 'profile:v1'
 const SEAL_TONES: SealTone[] = ['clay', 'ochre', 'plum', 'celadon', 'ink']
 const DEFAULT_SEAL_TONE: SealTone = 'ochre'
 
 function isSealTone(value: unknown): value is SealTone {
   return typeof value === 'string' && (SEAL_TONES as string[]).includes(value)
-}
-
-function readStoredProfile(): Partial<UserProfile> | null {
-  try {
-    const raw = uni.getStorageSync(PROFILE_KEY) as Partial<UserProfile> | string
-    if (raw && typeof raw === 'object') return raw
-  } catch (e) {
-    console.warn('[app] 读取资料缓存失败', e)
-  }
-  return null
 }
 
 export const useAppStore = defineStore('app', () => {
@@ -59,17 +49,16 @@ export const useAppStore = defineStore('app', () => {
     sealTone: DEFAULT_SEAL_TONE
   })
 
-  /** 读当前身份的资料：本机缓存优先，其次用登录态兜底 */
+  /** 读当前账号的档案：档案优先，登录态兜底 */
   function loadProfile() {
     const userId = auth.value.userId
-    const stored = readStoredProfile()
-    const matched = stored && (!stored.userId || stored.userId === userId) ? stored : null
+    const acc = getAccount(userId)
     const fallbackNick = auth.value.nickname || '游客'
-    const nickname = (matched?.nickname || fallbackNick).slice(0, 10)
+    const nickname = (acc?.nickname || fallbackNick).slice(0, 10)
     profile.userId = userId
     profile.nickname = nickname
-    profile.sealChar = (matched?.sealChar || nickname.slice(0, 1) || '香').slice(0, 2)
-    profile.sealTone = isSealTone(matched?.sealTone) ? matched.sealTone : DEFAULT_SEAL_TONE
+    profile.sealChar = (acc?.sealChar || nickname.slice(0, 1) || '香').slice(0, 2)
+    profile.sealTone = isSealTone(acc?.sealTone) ? acc.sealTone : DEFAULT_SEAL_TONE
   }
 
   function setProfile(patch: { nickname: string; sealChar: string; sealTone: SealTone }) {
@@ -77,6 +66,13 @@ export const useAppStore = defineStore('app', () => {
     profile.sealChar = patch.sealChar
     profile.sealTone = patch.sealTone
     auth.value = { ...auth.value, nickname: patch.nickname }
+    if (!auth.value.isGuest) {
+      upsertAccount(auth.value.userId, {
+        nickname: patch.nickname,
+        sealChar: patch.sealChar,
+        sealTone: patch.sealTone
+      })
+    }
   }
 
   function init() {

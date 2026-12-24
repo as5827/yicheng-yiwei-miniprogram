@@ -10,9 +10,10 @@
  *   3. 会话、收藏、浏览记录都按当前身份存本地，换账号读不到上一个人的数据。
  */
 
-import { getAuth, saveAuth, userSerial } from '../platform/auth'
+import { getAuth, saveAuth, userSerial, WECHAT_LOCAL_ID } from '../platform/auth'
 import { storage } from '../platform/storage'
-import { ensureDemoSession } from './mock-session'
+import { ensureDemoSession, switchActiveUser } from './mock-session'
+import { getAccount, upsertAccount, ensureWechatAccount } from './accounts'
 import {
   articles,
   attractions,
@@ -192,6 +193,16 @@ export async function getCultures(
     total: rows.length,
     list: rows.slice(start, start + pageSize).map(toListItem)
   }
+}
+
+/** 香文化页固定更新帖：省级通用内容，按时间倒序取前 N 条，不挂城市 */
+export async function getHomePosts(limit = 6): Promise<ArticleListItem[]> {
+  await delay()
+  return articles
+    .filter((a) => a.cityId === null)
+    .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1))
+    .slice(0, limit)
+    .map(toListItem)
 }
 
 export async function getCulture(id: string): Promise<Article> {
@@ -375,22 +386,55 @@ export async function submitFeedback(messageKey: string, rating: FeedbackRating)
 export async function getMe(): Promise<Me> {
   await sleep(80)
   const auth = getAuth()
-  // 游客态仍用设备标识派生编号；登录/演示账号用固定编号，好友按编号才搜得到
-  const demo = auth.isGuest ? null : ensureDemoSession()
+  if (auth.isGuest) {
+    return {
+      id: auth.userId,
+      nickname: auth.nickname,
+      avatar: auth.avatar,
+      isGuest: true,
+      serial: userSerial(auth.userId)
+    }
+  }
+  if (auth.userId === WECHAT_LOCAL_ID) {
+    // 微信登录：建档并把当前账号落到微信本地账号
+    ensureWechatAccount()
+    switchActiveUser(WECHAT_LOCAL_ID)
+  } else {
+    ensureDemoSession()
+  }
+  const current = getAuth()
+  const acc = getAccount(current.userId) ?? ensureWechatAccount()
   return {
-    id: auth.userId,
-    nickname: auth.nickname,
-    avatar: auth.avatar,
-    isGuest: auth.isGuest,
-    serial: demo ? demo.serial : userSerial(auth.userId),
-    joinedAt: auth.isGuest ? undefined : '2026-11-30'
+    id: acc.id,
+    nickname: acc.nickname,
+    avatar: acc.avatar,
+    isGuest: false,
+    serial: acc.serial,
+    joinedAt: acc.joinedAt,
+    phone: acc.phone,
+    gender: acc.gender,
+    birthday: acc.birthday
   }
 }
 
-export async function updateMe(patch: { nickname?: string; avatar?: string }): Promise<Me> {
+export async function updateMe(patch: {
+  nickname?: string
+  avatar?: string
+  phone?: string
+  gender?: string
+  birthday?: string
+  sealChar?: string
+  sealTone?: string
+}): Promise<Me> {
   await sleep(150)
   const auth = getAuth()
-  saveAuth({ ...auth, ...patch })
+  if (auth.isGuest) {
+    saveAuth({ ...auth, nickname: patch.nickname ?? auth.nickname, avatar: patch.avatar ?? auth.avatar })
+    return getMe()
+  }
+  upsertAccount(auth.userId, patch)
+  const acc = getAccount(auth.userId)
+  saveAuth({ ...auth, nickname: acc?.nickname ?? auth.nickname, avatar: acc?.avatar ?? auth.avatar })
   return getMe()
 }
 

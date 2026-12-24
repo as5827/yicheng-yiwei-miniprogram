@@ -11,12 +11,16 @@
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
+import STabBar from '../../components/common/s-tabbar.vue'
 import { atlas } from '../../services/atlas'
 import { getAttractions } from '../../services/city'
 import { useCityStore } from '../../stores/city'
+import { toast } from '../../utils/toast'
 
 const store = useCityStore()
 const current = ref(-1)
+/** 从底部 tab 直接进入（页面栈仅一页）时不显示返回箭头；从二级页跳进来仍保留返回 */
+const isRoot = ref(getCurrentPages().length <= 1)
 const entry = computed(() => (current.value >= 0 ? atlas[current.value] : null))
 const guide = computed(() =>
   entry.value ? store.list.find((c) => c.enabled && c.name === entry.value?.name) : undefined
@@ -56,8 +60,14 @@ onLoad(async (q) => {
 })
 
 function open(name: string) {
-  const i = atlas.findIndex((a) => a.name === name)
-  if (i >= 0) current.value = i
+  const guide = store.list.find((c) => c.enabled && c.name === name)
+  if (!guide) {
+    toast('该城市还在更新中')
+    return
+  }
+  // 列表里点已点亮的城：直接进城市导览页，不再先停在图鉴卷
+  store.selectManually(guide.id)
+  uni.reLaunch({ url: '/pages/city/index' })
 }
 function backToList() {
   current.value = -1
@@ -73,7 +83,11 @@ function catalog() {
 </script>
 <template>
   <view class="page">
-    <PageHeader title="河南十八城" :sub="current >= 0 ? '城市纹样与香方灵感' : '已点亮与待点亮'" />
+    <PageHeader
+      title="河南十八城"
+      :sub="current >= 0 ? '城市纹样与香方灵感' : '已点亮与待点亮'"
+      :back="!isRoot"
+    />
 
     <!-- 列表态：横条卡，已点亮 / 待点亮两段 -->
     <view v-if="current < 0" class="all">
@@ -146,9 +160,15 @@ function catalog() {
       <text class="pending" v-else>本城导览与香牌尚未开放。</text>
       <text class="backlist" @tap="backToList">← 返回十八城列表</text>
     </block>
+
+    <!-- 列表态作为底部「城市」落地页时保留导航；详情卷是二级页，不放 tabbar -->
+    <STabBar v-if="current < 0" current="city" />
   </view>
 </template>
 <style lang="scss" scoped>
+.page {
+  padding-bottom: calc(#{r(92)} + env(safe-area-inset-bottom));
+}
 /* 列表态：横条卡 */
 .all {
   padding-bottom: r(24);

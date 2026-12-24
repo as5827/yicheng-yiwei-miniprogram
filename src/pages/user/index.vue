@@ -26,10 +26,8 @@ const app = useAppStore()
 const userStore = useUserStore()
 const cityStore = useCityStore()
 
-/** 已点亮的城：城市足迹只列这些 */
+/** 已点亮的城：足迹入口右侧显示数量 */
 const litCities = computed(() => cityStore.list.filter((c) => c.enabled))
-/** 足迹印章色轮换：朱砂、赭石、青绿 */
-const SEAL_TONES = ['clay', 'ochre', 'celadon'] as const
 
 const sessions = ref(0)
 const plaques = ref(0)
@@ -78,9 +76,24 @@ function openAbout() {
   uni.navigateTo({ url: '/pages-sub/about/index' })
 }
 
-function goCity(id: number) {
-  cityStore.selectManually(id)
-  uni.reLaunch({ url: '/pages/city/index' })
+/** 演示客服电话，正式版接后台客服配置 */
+const SERVICE_PHONE = '400-000-0000'
+
+function goFeedback() {
+  uni.navigateTo({ url: '/pages-sub/user/feedback' })
+}
+
+function showService() {
+  uni.showActionSheet({
+    itemList: ['客服电话'],
+    success: (res) => {
+      if (res.tapIndex !== 0) return
+      uni.makePhoneCall({
+        phoneNumber: SERVICE_PHONE,
+        fail: () => toast('当前环境不支持拨号')
+      })
+    }
+  })
 }
 
 async function toggleAuth() {
@@ -176,35 +189,31 @@ async function toggleAuth() {
       </view>
     </view>
 
-    <view class="group">
-      <text class="group__title">我的城市足迹</text>
-      <text class="group__hint">已点亮 {{ litCities.length }} / 18 城</text>
-    </view>
     <view class="rows">
-      <view
-        class="row"
-        v-for="(c, i) in litCities"
-        :key="c.id"
-        @tap="goCity(c.id)"
-      >
-        <view class="row__seal" :class="'row__seal--' + SEAL_TONES[i % SEAL_TONES.length]">{{
-          c.name.slice(0, 1)
-        }}</view>
-        <text class="row__label">{{ c.name }}</text>
-        <text class="row__hint">{{ c.subtitle }}</text>
+      <view class="row" @tap="go('/pages-sub/user/cities')">
+        <view class="row__icon"><SIcon name="city" :size="17" /></view>
+        <text class="row__label">我的城市足迹</text>
+        <text class="row__hint">已点亮 {{ litCities.length }} / 18 城</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
-    </view>
-
-    <view class="rows">
       <view class="row" @tap="go('/pages-sub/user/settings')">
         <view class="row__icon"><SIcon name="settings" :size="17" /></view>
         <text class="row__label">设置</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
+      <view class="row" @tap="goFeedback">
+        <view class="row__icon"><SIcon name="comment" :size="17" /></view>
+        <text class="row__label">意见反馈</text>
+        <SIcon name="chevron-right" :size="14" />
+      </view>
+      <view class="row" @tap="showService">
+        <view class="row__icon"><SIcon name="ask" :size="17" /></view>
+        <text class="row__label">联系客服</text>
+        <SIcon name="chevron-right" :size="14" />
+      </view>
       <view class="row" @tap="openAbout">
         <view class="row__icon"><SIcon name="info" :size="17" /></view>
-        <text class="row__label">关于一城一味</text>
+        <text class="row__label">关于我们</text>
         <SIcon name="chevron-right" :size="14" />
       </view>
     </view>
@@ -414,24 +423,6 @@ async function toggleAuth() {
   background: $line;
 }
 
-.group {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: r(16) $gap-page r(7);
-}
-.group__title {
-  font-family: $serif;
-  font-size: r(14);
-  font-weight: 700;
-  letter-spacing: r(1);
-  color: $ink;
-}
-.group__hint {
-  font-size: r(11);
-  font-family: $serif;
-  color: $ink-3;
-}
 .rows {
   margin: r(12) $gap-page 0;
   border-radius: $radius-card;
@@ -439,9 +430,6 @@ async function toggleAuth() {
   background: $paper-2;
   border: 1px solid $line;
   box-shadow: $shadow-card;
-}
-.group + .rows {
-  margin-top: 0;
 }
 .row {
   display: flex;
@@ -461,29 +449,6 @@ async function toggleAuth() {
   align-items: center;
   justify-content: center;
   flex: none;
-}
-.row__seal {
-  width: r(30);
-  height: r(30);
-  border-radius: r(6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  font-family: $serif;
-  font-size: r(14);
-  font-weight: 700;
-  color: $paper-2;
-  transform: rotate(-3deg);
-}
-.row__seal--clay {
-  background: $clay;
-}
-.row__seal--ochre {
-  background: $ochre;
-}
-.row__seal--celadon {
-  background: $celadon;
 }
 .row__label {
   flex: 1;

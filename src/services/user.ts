@@ -10,9 +10,19 @@ import { http } from './http'
 import * as mock from './mock'
 import type { ArticleListItem, CityPreference, HistoryItem, Me } from './types'
 
+export interface ProfilePatch {
+  nickname?: string
+  avatar?: string
+  phone?: string
+  gender?: string
+  birthday?: string
+  sealChar?: string
+  sealTone?: string
+}
+
 export const getMe: () => Promise<Me> = USE_MOCK ? mock.getMe : () => http.get<Me>('/users/me')
 
-export const updateMe: (patch: { nickname?: string; avatar?: string }) => Promise<Me> = USE_MOCK
+export const updateMe: (patch: ProfilePatch) => Promise<Me> = USE_MOCK
   ? mock.updateMe
   : (patch) => http.patch<Me>('/users/me', patch)
 

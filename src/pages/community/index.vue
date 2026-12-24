@@ -75,6 +75,11 @@ function goTeam() {
   uni.navigateTo({ url: '/pages-sub/ai/team' })
 }
 
+/** 置顶入口：问牌牌 AI 问答（已从底部导航隐藏，从这里进） */
+function goAsk() {
+  uni.navigateTo({ url: '/pages/ai/index' })
+}
+
 function goFriends() {
   uni.navigateTo({ url: '/pages-sub/friend/requests' })
 }
@@ -117,8 +122,8 @@ function markRoomRead(room: Room) {
   <view class="page">
     <view class="head" :style="{ paddingTop: app.system.statusBarHeight + 'px' }">
       <view class="head__inner">
-        <text class="head__title">香友</text>
-        <text class="head__sub">好友与群聊</text>
+        <text class="head__title">社群</text>
+        <text class="head__sub">香友与群聊</text>
       </view>
     </view>
 
@@ -144,6 +149,20 @@ function markRoomRead(room: Room) {
 
     <block v-else>
       <view class="list">
+        <!-- 置顶：问牌牌 AI 问答，不进会话排序、不显示未读角标 -->
+        <view class="row" @tap="goAsk">
+          <SAvatar char="问" tone="ochre" :size="40" />
+          <view class="row__body">
+            <view class="row__top">
+              <text class="row__title">问牌牌</text>
+            </view>
+            <view class="row__bottom">
+              <text class="row__preview">河南文化 AI 问答</text>
+            </view>
+          </view>
+          <view class="row__arrow"><SIcon name="chevron-right" :size="14" /></view>
+        </view>
+
         <!-- 官方账号固定第一条，形态对齐微信里的「微信团队」 -->
         <view class="row" @tap="goTeam">
           <SAvatar char="牌" tone="clay" :size="40" />
@@ -294,6 +313,12 @@ function markRoomRead(room: Room) {
   flex: 1;
   min-width: 0;
   margin-left: r(10);
+}
+.row__arrow {
+  flex: none;
+  margin-left: r(8);
+  display: flex;
+  align-items: center;
 }
 .row__top {
   display: flex;

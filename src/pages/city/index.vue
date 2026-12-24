@@ -15,7 +15,6 @@ import STabBar from '../../components/common/s-tabbar.vue'
 import SSkeleton from '../../components/common/s-skeleton.vue'
 import SError from '../../components/common/s-error.vue'
 import SEmpty from '../../components/common/s-empty.vue'
-import FolioStrip from '../../components/city/folio-strip.vue'
 import AttractionCard from '../../components/city/attraction-card.vue'
 import RouteCard from '../../components/city/route-card.vue'
 import { getAttractions, getCity, getRoutes } from '../../services/city'
@@ -102,7 +101,6 @@ function goCulture() {
       </view>
     </view>
 
-    <FolioStrip highlight-current />
     <view v-if="loading" class="pad">
       <SSkeleton variant="line" :height="120" />
       <view class="gap" />

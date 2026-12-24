@@ -35,7 +35,7 @@ const features = [
 const cityNames = atlas.map((c) => c.name).join('　')
 
 function backHome() {
-  uni.switchTab({ url: '/pages/culture/index' })
+  uni.reLaunch({ url: '/pages/culture/index' })
 }
 </script>
 
@@ -124,7 +124,7 @@ function backHome() {
 
     <view class="actions">
       <view class="back-btn" @tap="backHome">
-        <text class="back-btn__text">返回发现</text>
+        <text class="back-btn__text">返回香文化</text>
       </view>
     </view>
 

@@ -1,29 +1,29 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+/**
+ * 香文化页（首页）。
+ *
+ * 结构：四城轮播 → 三个圆形入口（香文化历史 / 香方 / 制香科普）→ 固定更新帖子列表。
+ * 帖子是省级通用内容，不按当前城市收窄；轮播仍跟随当前城市。
+ */
+import { computed, ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import SIcon from '../../components/common/s-icon.vue'
 import STabBar from '../../components/common/s-tabbar.vue'
 import SSkeleton from '../../components/common/s-skeleton.vue'
 import SEmpty from '../../components/common/s-empty.vue'
-import SError from '../../components/common/s-error.vue'
 import CultureCard from '../../components/culture/culture-card.vue'
-import CategoryTabs from '../../components/culture/category-tabs.vue'
-import { getHome } from '../../services/culture'
 import StoryAudio from '../../components/plaque/story-audio.vue'
 import SScroll from '../../components/common/s-scroll.vue'
 import SCloud from '../../components/common/s-cloud.vue'
 import { listCatalog } from '../../services/plaque'
-import type { ArticleListItem, Category, IncensePlaque } from '../../services/types'
+import { getHomePosts } from '../../services/culture'
+import type { ArticleListItem, IncensePlaque } from '../../services/types'
 import { useAppStore } from '../../stores/app'
 import { useCityStore } from '../../stores/city'
-import { errorText } from '../../utils/error'
 
 const app = useAppStore()
 const cityStore = useCityStore()
 
-const categories = ref<Category[]>([])
-const featured = ref<ArticleListItem | null>(null)
-const list = ref<ArticleListItem[]>([])
 const spotlight = ref<IncensePlaque>()
 async function loadSpotlight() {
   try {
@@ -33,28 +33,21 @@ async function loadSpotlight() {
     spotlight.value = undefined
   }
 }
-const activeCategory = ref('all')
-const loading = ref(true)
-const error = ref('')
 
-/** 分类筛选在前端做：首页一次已经把当前城市的全量列表拿回来了 */
-const filtered = computed(() =>
-  activeCategory.value === 'all'
-    ? list.value
-    : list.value.filter((a) => a.categoryId === activeCategory.value)
-)
-const rest = computed(() =>
-  activeCategory.value === 'all'
-    ? filtered.value.filter((a) => a.id !== featured.value?.id)
-    : filtered.value
-)
+/** 固定更新帖子：省级通用，按时间倒序 */
+const posts = ref<ArticleListItem[]>([])
+const loadingPosts = ref(true)
 
-const locateHint = computed(() => {
-  const state = cityStore.locateState
-  if (state === 'denied') return '没拿到定位权限，可手动选城'
-  if (state === 'out_of_province') return '你不在河南省内，先看看河南的内容'
-  return ''
-})
+async function loadPosts() {
+  loadingPosts.value = true
+  try {
+    posts.value = await getHomePosts()
+  } catch {
+    posts.value = []
+  } finally {
+    loadingPosts.value = false
+  }
+}
 
 /** 首页轮播用的四城底图，文案沿用启动页四城题词，不新造句子 */
 interface BannerItem {
@@ -171,24 +164,6 @@ function openBanner(b: { uid?: string }) {
   else go('/pages-sub/plaque/catalog')
 }
 
-let request = 0
-async function load() {
-  const serial = ++request
-  loading.value = true
-  error.value = ''
-  try {
-    const data = await getHome(cityStore.current.id)
-    if (serial !== request) return
-    categories.value = data.categories
-    featured.value = data.featured
-    list.value = data.list.list
-  } catch (e) {
-    if (serial === request) error.value = errorText(e)
-  } finally {
-    if (serial === request) loading.value = false
-  }
-}
-
 onShow(async () => {
   void loadSpotlight()
   await cityStore.init()
@@ -202,19 +177,11 @@ onShow(async () => {
   if (cityStore.selectionSource === 'default' && cityStore.locateState === 'idle') {
     void cityStore.locate()
   }
-  await load()
+  await loadPosts()
 })
 
-// 定位成功或手动选城都会改 current，跟着重拉，不用页面手动调
-watch(
-  () => cityStore.current.id,
-  (id, old) => {
-    if (old !== undefined && id !== old) load()
-  }
-)
-
 onPullDownRefresh(async () => {
-  await Promise.all([load(), loadSpotlight()])
+  await Promise.all([loadPosts(), loadSpotlight()])
   uni.stopPullDownRefresh()
 })
 
@@ -222,13 +189,8 @@ function openArticle(id: string) {
   uni.navigateTo({ url: `/pages-sub/culture/detail?id=${id}` })
 }
 
-function goSelect() {
-  uni.navigateTo({ url: '/pages/city/select' })
-}
-
-/** 十八城是自绘 tab 页，只能 reLaunch 过去 */
-function goCity() {
-  uni.reLaunch({ url: '/pages/city/index' })
+function goMore() {
+  uni.navigateTo({ url: '/pages-sub/culture/list' })
 }
 
 const month = new Date().getMonth()
@@ -238,7 +200,15 @@ const seasonLabel = ['冬藏', '春生', '夏长', '秋收'][seasonIdx]
 function go(url: string) {
   uni.navigateTo({ url })
 }
+
+/** 三个圆形入口：历史 / 香方 / 手艺，现阶段分别顶替香牌页、香材页、手艺页 */
+const entries = [
+  { label: '香文化历史', icon: 'vessel', alt: false, path: '/pages-sub/topic/index?type=history' },
+  { label: '香方', icon: 'grain', alt: true, path: '/pages-sub/topic/index?type=formula' },
+  { label: '制香科普', icon: 'gate', alt: false, path: '/pages-sub/topic/index?type=craft' }
+]
 </script>
+
 <template>
   <view class="page">
     <view class="mast" :style="{ paddingTop: app.system.statusBarHeight + 'px' }">
@@ -305,82 +275,38 @@ function go(url: string) {
         />
       </view>
     </view>
+
     <view class="entries">
-      <view class="entry" @tap="go('/pages-sub/plaque/list')">
-        <view class="entry__disc"><image class="entry__img" src="/static/illos/vessel.png" mode="aspectFit" /></view>
-        <text class="entry__label">香牌</text>
-      </view>
-      <view class="entry" @tap="goCity">
-        <view class="entry__disc entry__disc--alt"><image class="entry__img" src="/static/illos/tower.png" mode="aspectFit" /></view>
-        <text class="entry__label">十八城</text>
-      </view>
-      <view class="entry" @tap="go('/pages-sub/plaque/catalog')">
-        <view class="entry__disc"><image class="entry__img" src="/static/illos/grain.png" mode="aspectFit" /></view>
-        <text class="entry__label">香材</text>
-      </view>
-      <view class="entry" @tap="go('/pages-sub/plaque/catalog?craft=1')">
-        <view class="entry__disc entry__disc--alt"><image class="entry__img" src="/static/illos/gate.png" mode="aspectFit" /></view>
-        <text class="entry__label">手艺</text>
+      <view class="entry" v-for="e in entries" :key="e.label" @tap="go(e.path)">
+        <view class="entry__disc" :class="{ 'entry__disc--alt': e.alt }">
+          <image class="entry__img" :src="`/static/illos/${e.icon}.png`" mode="aspectFit" />
+        </view>
+        <text class="entry__label">{{ e.label }}</text>
       </view>
     </view>
+
     <SCloud />
-    <view class="essay" @tap="go('/pages-sub/plaque/catalog?craft=1')">
-      <image class="essay__art" src="/static/scent/mugwort.jpg" mode="aspectFill" />
-      <view class="essay__copy">
-        <text class="essay__cap">耿氏制香　／　手艺小记</text>
-        <text class="essay__title">一撮香粉，怎样变成蝶翼？</text>
-        <text class="essay__link">看制香四步　→</text>
-      </view>
-    </view>
-    <view class="section"
-      ><text class="section__title">{{ cityStore.current.name }}风物志</text
-      ><text class="switch" @tap="goSelect">切换城市　→</text></view
-    >
-    <view v-if="locateHint" class="hint">
-      <text class="hint__text">{{ locateHint }}</text>
-      <text class="hint__action" @tap="goSelect">去选城</text>
-    </view>
-    <view v-else-if="cityStore.overridden" class="hint">
-      <text class="hint__text">你手动选了 {{ cityStore.current.name }}</text>
-      <text class="hint__action" @tap="cityStore.useRecommended()">
-        回到 {{ cityStore.recommended?.name }}
-      </text>
+    <view class="section">
+      <text class="section__title">香文化 · 最新</text>
     </view>
 
-    <CategoryTabs v-model="activeCategory" :list="categories" />
-
-    <view v-if="loading" class="pad">
+    <view v-if="loadingPosts" class="pad">
       <SSkeleton variant="line" :height="150" />
       <view class="gap" />
       <SSkeleton variant="card" />
       <SSkeleton variant="card" />
-      <SSkeleton variant="card" />
     </view>
 
-    <SError v-else-if="error" :message="error" @retry="load" />
+    <SEmpty v-else-if="!posts.length" text="这里还没有更新帖子" hint="下拉刷新试试" />
 
-    <block v-else>
-      <CultureCard
-        v-if="activeCategory === 'all' && featured"
-        :item="featured"
-        variant="feature"
-        @open="openArticle"
-      />
+    <view v-else class="list">
+      <CultureCard v-for="a in posts" :key="a.id" :item="a" variant="row" @open="openArticle" />
+    </view>
 
-      <SEmpty
-        v-if="!filtered.length"
-        text="这个分类下还没有内容"
-        hint="换个分类，或者下拉刷新试试"
-      />
-      <view v-else-if="rest.length" class="list">
-        <CultureCard v-for="a in rest" :key="a.id" :item="a" variant="row" @open="openArticle" />
-      </view>
-
-      <view class="more" @tap="goSelect">
-        <text class="more__text">换一座城看看</text>
-        <SIcon name="chevron-right" :size="13" />
-      </view>
-    </block>
+    <view v-if="posts.length" class="more" @tap="goMore">
+      <text class="more__text">查看更多</text>
+      <SIcon name="chevron-right" :size="13" />
+    </view>
 
     <STabBar current="culture" />
   </view>
@@ -394,9 +320,7 @@ function go(url: string) {
 .brand,
 .city,
 .kicker,
-.section,
-.more,
-.hint {
+.section {
   display: flex;
   align-items: center;
 }
@@ -645,7 +569,7 @@ function go(url: string) {
   top: r(15);
   z-index: 5;
 }
-/* 圆形工笔入口：敦煌首页那种功能行 */
+/* 圆形工笔入口：三枚一排 */
 .entries {
   display: flex;
   padding: r(22) $gap-page r(6);
@@ -681,69 +605,14 @@ function go(url: string) {
   letter-spacing: r(0.5);
   color: $ink-2;
 }
-.essay {
-  position: relative;
-  overflow: hidden;
-  margin: r(4) $gap-page 0;
-  background: $paper-2;
-  border: 1px solid $line;
-  border-radius: $radius-card;
-  box-shadow: $shadow-card;
-}
-.essay__art {
-  position: absolute;
-  right: r(-13);
-  bottom: r(-16);
-  height: r(142);
-  width: r(130);
-  opacity: 0.5;
-  transform: rotate(-8deg);
-}
-.essay__copy {
-  position: relative;
-  padding: r(16);
-  color: $ink;
-}
-.essay__cap,
-.essay__link {
-  display: block;
-  font-size: $fs-caption;
-  letter-spacing: r(1);
-}
-.essay__cap {
-  color: $clay;
-}
-.essay__title {
-  font-family: $serif;
-  display: block;
-  font-size: r(17.5);
-  font-weight: bold;
-  color: $ink;
-  margin: r(5) 0 r(9);
-}
-.essay__link {
-  font-weight: 600;
-  color: $clay;
-}
 .section {
-  margin-top: r(24);
+  margin-top: r(6);
 }
 .section__title {
   font-size: r(20);
   font-family: $serif;
   font-weight: 700;
   letter-spacing: r(0.5);
-}
-.switch,
-.hint__action {
-  color: $clay;
-  font-size: r(12);
-}
-.hint {
-  margin: r(7) $gap-page 0;
-  justify-content: space-between;
-  font-size: r(12);
-  color: $ink-2;
 }
 .pad {
   padding: $gap-page;
@@ -755,8 +624,16 @@ function go(url: string) {
   margin-top: r(14);
 }
 .more {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: r(18);
-  color: $clay;
+  gap: r(3);
+  margin-top: r(16);
+}
+.more__text {
+  font-size: r(12);
+  color: $celadon;
+  font-weight: 600;
+  letter-spacing: r(0.5);
 }
 </style>

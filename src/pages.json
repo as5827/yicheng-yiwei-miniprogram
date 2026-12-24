@@ -54,6 +54,14 @@
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
         {
+          "path": "culture/list",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "topic/index",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
           "path": "plaque/list",
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
@@ -94,6 +102,10 @@
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
         {
+          "path": "user/switch-account",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
           "path": "user/profile",
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
@@ -103,6 +115,14 @@
         },
         {
           "path": "user/history",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "user/cities",
+          "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
+        },
+        {
+          "path": "user/feedback",
           "style": { "navigationStyle": "custom", "backgroundColor": "#fff9ef" }
         },
         {

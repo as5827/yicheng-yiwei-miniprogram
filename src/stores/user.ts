@@ -14,7 +14,8 @@ import {
   listHistory,
   recordView,
   toggleCollection,
-  updateMe
+  updateMe,
+  type ProfilePatch
 } from '../services/user'
 import type { HistoryItem, Me } from '../services/types'
 import { useAppStore } from './app'
@@ -90,10 +91,11 @@ export const useUserStore = defineStore('user', () => {
     await init(true)
   }
 
-  async function updateProfile(patch: { nickname?: string; avatar?: string }) {
+  async function updateProfile(patch: ProfilePatch) {
     me.value = await updateMe(patch)
     app.auth.nickname = me.value.nickname
     app.auth.avatar = me.value.avatar
+    app.loadProfile()
     return me.value
   }
 

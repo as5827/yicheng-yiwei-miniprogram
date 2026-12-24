@@ -13,12 +13,11 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { atlas } from '../../services/atlas'
 import { USE_MOCK } from '../../services/config'
-import { getPlaque, listPlaques } from '../../services/plaque'
+import { listPlaques } from '../../services/plaque'
 import SScroll from '../../components/common/s-scroll.vue'
 import { useAppStore } from '../../stores/app'
 import { useCityStore } from '../../stores/city'
 import { useUserStore } from '../../stores/user'
-import { toast } from '../../utils/toast'
 
 interface LaunchCover {
   file: string
@@ -146,40 +145,15 @@ async function chooseCover() {
   plaqueNameOverride.value = ''
 }
 
-function switchCity() {
-  const ids = [
-    CITY_IDS.zhengzhou,
-    CITY_IDS.luoyang,
-    CITY_IDS.kaifeng,
-    CITY_IDS.zhumadian
-  ]
-  uni.showActionSheet({
-    itemList: ids.map((id) => LAUNCH_COVERS[id].cityName),
+function wechatLogin() {
+  uni.showModal({
+    title: '微信一键登录',
+    content: '将使用微信授权信息完成登录',
+    confirmText: '授权登录',
     success: (res) => {
-      const id = ids[res.tapIndex]
-      if (!id || !LAUNCH_COVERS[id]) return
-      coverCityId.value = id
-      plaqueNameOverride.value = ''
+      if (!res.confirm) return
+      void enter(true)
     }
-  })
-}
-
-function scanPlaque() {
-  uni.scanCode({
-    success: async (res) => {
-      const uid = (res.result || '').trim()
-      try {
-        if (!uid) throw new Error('empty uid')
-        const plaque = await getPlaque(uid)
-        const mapped = LAUNCH_COVERS[plaque.cityId] ? plaque.cityId : FALLBACK_CITY_ID
-        coverCityId.value = mapped
-        plaqueNameOverride.value = mapped === plaque.cityId ? plaque.name : ''
-        toast(`已识别：${plaque.cityName} · ${plaque.name}`)
-      } catch {
-        toast('没识别到这枚牌')
-      }
-    },
-    fail: () => toast('没识别到这枚牌')
   })
 }
 
@@ -209,10 +183,11 @@ onShow(async () => {
   }
 
   const today = todayStr()
-  if (uni.getStorageSync(SHOWN_KEY) === today) {
-    goHome()
-    return
-  }
+  // 调试期：启动页不再按当天标记跳过，每次进入都能看到封面；正式版如需「一天一次」再恢复下面判断
+  // if (uni.getStorageSync(SHOWN_KEY) === today) {
+  //   goHome()
+  //   return
+  // }
 
   uni.setStorageSync(SHOWN_KEY, today)
   await chooseCover()
@@ -234,18 +209,12 @@ onShow(async () => {
     <SScroll class="launch__scroll" :text="cover.slogan" />
 
     <view class="launch__bottom">
-      <view class="btn btn--primary" @tap="enter(true)">
+      <view class="btn btn--primary" @tap="wechatLogin">
         <text class="btn__text">登录 / 注册</text>
       </view>
       <view class="btn--ghost" @tap="enter(false)">
         <text class="btn--ghost-text">先随便看看</text>
       </view>
-      <text class="launch__foot">NFC 碰牌自动识别 · 或扫描香牌背面二维码</text>
-    </view>
-
-    <view class="launch__tools">
-      <text class="tool" @tap="scanPlaque">扫香牌</text>
-      <text class="tool" @tap="switchCity">切换城市</text>
     </view>
   </view>
 </template>
@@ -377,25 +346,5 @@ onShow(async () => {
   font-family: $serif;
   letter-spacing: r(1);
   color: $ink-2;
-}
-.launch__foot {
-  font-size: r(9);
-  line-height: 1.5;
-  text-align: center;
-  color: $ink-3;
-}
-.launch__tools {
-  position: absolute;
-  right: $gap-page;
-  bottom: calc(env(safe-area-inset-bottom) + #{r(12)});
-  z-index: 3;
-  display: flex;
-  align-items: center;
-}
-.tool {
-  margin-left: r(14);
-  font-size: r(10);
-  color: $ink-3;
-  text-decoration: underline;
 }
 </style>

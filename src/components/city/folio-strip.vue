@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { atlas } from '../../services/atlas'
 import { useCityStore } from '../../stores/city'
+import { toast } from '../../utils/toast'
 
 const cityStore = useCityStore()
 
@@ -15,11 +16,10 @@ interface Pick {
 }
 
 /**
- * 四张卡全是真城市，固定按 郑州、开封、洛阳、驻马店 展示，避免切换城市时卡片换位
- * 导致小程序端高亮状态挂到旧节点上。全量十八城交给标题右侧「全部 18 城」入口。
+ * 四张卡固定按 郑州、驻马店、洛阳、开封 展示，避免切换城市时卡片换位。
+ * 全量十八城交给标题右侧「全部 18 城」入口。
  */
-const PICKS = 4
-const names = ['郑州', '开封', '洛阳', '驻马店']
+const names = ['郑州', '驻马店', '洛阳', '开封']
 const picks = computed<Pick[]>(() => {
   const result: Pick[] = []
   const seen = new Set<string>()
@@ -30,18 +30,19 @@ const picks = computed<Pick[]>(() => {
     seen.add(name)
     result.push({ folio: atlas[index], index })
   }
-  for (const name of names) {
-    if (result.length === PICKS) break
-    add(name)
-  }
-  for (let i = 0; i < atlas.length && result.length < PICKS; i++) {
-    add(atlas[i].name)
-  }
+  for (const name of names) add(name)
   return result
 })
 
-function open(index: number) {
-  uni.navigateTo({ url: '/pages-sub/city/atlas?index=' + index })
+/** 已点亮：城市表里 enabled 的那些；点进现有城市详情页 */
+function open(p: Pick) {
+  const guide = cityStore.list.find((c) => c.name === p.folio.name)
+  if (!guide) {
+    toast('该城市还在更新中')
+    return
+  }
+  cityStore.selectManually(guide.id)
+  uni.reLaunch({ url: '/pages/city/index' })
 }
 
 /** 全量十八城走图鉴页，横条卡列表在那里按已点亮／待点亮分段 */
@@ -68,7 +69,7 @@ function openAll() {
         }"
         v-for="p in picks"
         :key="p.folio.name"
-        @tap="open(p.index)"
+        @tap="open(p)"
       >
         <view class="window" :style="{ backgroundColor: p.folio.color }">
           <image class="art" :src="'/static/scent/' + p.folio.art + '.jpg'" mode="aspectFill" />

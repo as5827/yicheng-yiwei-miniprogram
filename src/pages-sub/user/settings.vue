@@ -12,12 +12,10 @@ import { onShow } from '@dcloudio/uni-app'
 import PageHeader from '../../components/common/page-header.vue'
 import SIcon from '../../components/common/s-icon.vue'
 import { openLocationSettings } from '../../platform/location'
-import { USE_MOCK } from '../../services/config'
-import { DEMO_USERS, findDemoUser } from '../../services/demo-users'
+import { listAccounts } from '../../services/accounts'
 import { getActiveUserId, switchActiveUser } from '../../services/mock-session'
 import { useCityStore } from '../../stores/city'
 import { useUserStore } from '../../stores/user'
-import { errorText } from '../../utils/error'
 import { toast } from '../../utils/toast'
 
 const cityStore = useCityStore()
@@ -25,8 +23,7 @@ const userStore = useUserStore()
 
 const locating = computed(() => cityStore.locateState === 'locating')
 
-/** 演示身份：一台手机存多个账号，切换即换视角 */
-const demoUsers = DEMO_USERS
+/** 当前账号 id */
 const activeUserId = ref(getActiveUserId())
 
 const notifyOn = ref(true)
@@ -51,13 +48,8 @@ onShow(async () => {
   await userStore.init()
 })
 
-async function switchDemo(id: string) {
-  if (id === activeUserId.value) return
-  switchActiveUser(id)
-  activeUserId.value = id
-  await userStore.init(true)
-  toast(`已切换到${findDemoUser(id)?.nickname ?? '演示账号'}`)
-  uni.reLaunch({ url: '/pages/culture/index' })
+function switchAccount() {
+  uni.navigateTo({ url: '/pages-sub/user/switch-account' })
 }
 
 async function relocate() {
@@ -99,77 +91,23 @@ function goPrivacy() {
   uni.navigateTo({ url: '/pages-sub/legal/privacy' })
 }
 
-function resetDemo() {
-  uni.showModal({
-    title: '重置演示数据？',
-    content: '会清空好友、会话、绑定与全部设置，回到初始演示状态',
-    confirmText: '重置',
-    confirmColor: '#a8402e',
-    success: (res) => {
-      if (!res.confirm) return
-      uni.clearStorageSync()
-      uni.reLaunch({ url: '/pages/culture/index' })
-    }
-  })
-}
-
-function clearRecords() {
-  uni.showModal({
-    title: '清除本地记录？',
-    content: '收藏、浏览记录和问答历史都会被删除，无法恢复',
-    confirmText: '清除',
-    confirmColor: '#a8402e',
-    success: async (res) => {
-      if (!res.confirm) return
-      try {
-        await userStore.clearRecords()
-        toast('已清除')
-      } catch (e) {
-        toast(errorText(e, '清除失败'))
-      }
-    }
-  })
-}
-
 function signOut() {
   uni.showModal({
     title: '退出登录？',
-    content: '退出后回到游客状态，收藏与问答记录仍留在本机',
+    content: '退出当前账号后将自动切换到另一个演示账号',
     confirmText: '退出',
     confirmColor: '#a8402e',
     success: async (res) => {
       if (!res.confirm) return
-      await userStore.signOut()
-      uni.removeStorageSync('launch:shown')
-      uni.reLaunch({ url: '/pages/launch/index' })
+      const all = listAccounts()
+      const others = all.filter((u) => u.id !== activeUserId.value)
+      const next = others[0] ?? all[0]
+      switchActiveUser(next.id)
+      await userStore.init(true)
+      toast('已退出当前账号')
+      uni.reLaunch({ url: '/pages/culture/index' })
     }
   })
-}
-
-function feedback() {  uni.showModal({
-    title: '意见反馈',
-    content: '把问题发到 feedback@yichengyiwei.demo，点确定复制',
-    confirmText: '确定',
-    success: (res) => {
-      if (!res.confirm) return
-      uni.setClipboardData({ data: 'feedback@yichengyiwei.demo' })
-    }
-  })
-}
-
-function checkUpdate() {
-  // #ifdef MP-WEIXIN
-  const manager = uni.getUpdateManager()
-  manager.onCheckForUpdate(() => {
-    toast('已是最新版本')
-  })
-  manager.onUpdateReady(() => {
-    toast('新版本已就绪，重启后生效')
-  })
-  // #endif
-  // #ifndef MP-WEIXIN
-  toast('网页版无需更新')
-  // #endif
 }
 </script>
 
@@ -252,69 +190,17 @@ function checkUpdate() {
         <text class="sec__title">账号</text>
       </view>
       <view class="list">
+        <view class="row" @tap="switchAccount">
+          <text class="row__label">切换账号</text>
+          <text class="row__value">{{ userStore.me?.nickname ?? '' }}</text>
+          <SIcon name="chevron-right" :size="14" />
+        </view>
         <view class="row" @tap="signOut">
           <text class="row__label row__label--danger">退出登录</text>
-          <text class="row__value">{{ userStore.me?.nickname ?? '' }}</text>
           <SIcon name="chevron-right" :size="14" />
         </view>
       </view>
     </block>
-
-    <!-- 演示与数据：非 mock 模式整块隐藏 -->
-    <block v-if="USE_MOCK">
-      <view class="sec">
-        <text class="sec__title">演示与数据</text>
-      </view>
-      <view class="sec sec--sub">
-        <text class="sec__title sec__title--sub">切换演示身份</text>
-        <text class="sec__hint">本机存了多个演示账号，切换即换视角</text>
-      </view>
-      <view class="list">
-        <view v-for="u in demoUsers" :key="u.id" class="row" @tap="switchDemo(u.id)">
-          <view class="seal">
-            <text class="seal__text">{{ u.seal }}</text>
-          </view>
-          <view class="row__body">
-            <text class="row__label">{{ u.nickname }}</text>
-            <text class="row__sub">{{ u.serial }} · {{ u.cityName }}</text>
-          </view>
-          <SIcon v-if="u.id === activeUserId" name="check" :size="15" />
-        </view>
-      </view>
-      <view class="list list--gap">
-        <view class="row" @tap="resetDemo">
-          <text class="row__label row__label--danger">重置演示数据</text>
-        </view>
-        <view class="row" @tap="clearRecords">
-          <text class="row__label row__label--danger">清除本地记录</text>
-          <text class="row__value">收藏 · 浏览 · 问答</text>
-        </view>
-      </view>
-      <text class="sec__hint sec__hint--line">仅演示版本可见</text>
-    </block>
-
-    <!-- 帮助与关于 -->
-    <view class="sec">
-      <text class="sec__title">帮助与关于</text>
-    </view>
-    <view class="list">
-      <view class="row" @tap="feedback">
-        <text class="row__label">意见反馈</text>
-        <SIcon name="chevron-right" :size="14" />
-      </view>
-      <view class="row" @tap="checkUpdate">
-        <text class="row__label">检查更新</text>
-        <SIcon name="chevron-right" :size="14" />
-      </view>
-      <view class="row">
-        <text class="row__label">一城一味</text>
-        <text class="row__value">v0.5.0 演示版</text>
-      </view>
-      <view class="row">
-        <text class="row__label">备案信息</text>
-        <text class="row__value">演示版 · 未备案</text>
-      </view>
-    </view>
 
     <view class="foot">
       <text class="foot__text">当前为演示数据，内容仅限河南省</text>
