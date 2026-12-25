@@ -1,0 +1,43 @@
+{
+  "name": "ycyw-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "一城一味 · 河南地域文化小程序配套后端（NestJS + SQLite）。与小程序前端隔离，接口契约对齐 src/services。",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prestart": "npm run build",
+    "start": "node dist/main.js",
+    "dev": "npm run build && concurrently -n tsc,api -c gray,cyan \"tsc -w -p tsconfig.build.json --preserveWatchOutput\" \"node --watch dist/main.js\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest --config test/jest-e2e.json --runInBand",
+    "test:watch": "jest --config test/jest-e2e.json --runInBand --watch"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.2.14",
+    "@nestjs/core": "^11.2.14",
+    "@nestjs/jwt": "^11.0.2",
+    "@nestjs/platform-express": "^11.2.14",
+    "@nestjs/swagger": "^11.4.8",
+    "better-sqlite3": "^13.2.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "dotenv": "^18.0.10",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^24.19.5",
+    "@types/supertest": "^6.0.2",
+    "concurrently": "^10.1.0",
+    "jest": "^29.7.0",
+    "supertest": "^7.3.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "~5.9.3"
+  }
+}
